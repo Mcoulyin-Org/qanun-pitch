@@ -1,173 +1,332 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Qanun pitch</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"><style>* { margin: 0 } body > section, .stage > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative; isolation: isolate }
-aside { display: none !important }
-h1, h2, h3, p { overflow-wrap: break-word; text-wrap: pretty }
-html, body { height: 100%; background: #0A110E; overflow: hidden }
-.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
-.stage > section { position: absolute; inset: 0; display: none }
-.stage > section.on { display: flex }
-.count { position: fixed; right: 16px; bottom: 12px; font: 14px system-ui, sans-serif; color: #8FA69B }</style><style>/* Qanun pitch: the app's current UI (qanun-frontend src/index.css, Dec 11): green grid ground,
-   white bordered cards, tinted icon tiles, medium-weight type; its dark mode for statements. */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qanun: the law, with its page</title>
+
+<!-- Fonts: the app's own families. Google Fonts first; the bundled files in assets/fonts
+     keep the deck readable offline (the Arabic labels then fall back to the system font). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap">
+
+<style>
+/* ===========================================
+   LOCAL FONT FALLBACKS (offline venue Wi-Fi)
+   =========================================== */
+@font-face { font-family: 'Instrument Sans Local'; src: url('assets/fonts/InstrumentSans-Regular.ttf'); font-weight: 400 500; }
+@font-face { font-family: 'Instrument Sans Local'; src: url('assets/fonts/InstrumentSans-Bold.ttf'); font-weight: 600 700; }
+@font-face { font-family: 'Instrument Serif Local'; src: url('assets/fonts/InstrumentSerif-Italic.ttf'); font-style: italic; }
+@font-face { font-family: 'IBM Plex Mono Local'; src: url('assets/fonts/IBMPlexMono-Regular.ttf'); }
+
+/* ===========================================
+   THEME: Qanun app tokens (qanun-frontend src/index.css)
+   Change these to change the whole deck.
+   =========================================== */
 :root {
-  --bg: #FCFDFB;
-  --bg-subtle: #F4F7F5;
-  --bg-elevated: #FFFFFF;
-  --bg-muted: #EBF1EE;
-  --bg-segment: #E4ECE8;
-  --border: #DBE4DF;
-  --fg: #111C17;
-  --muted: #53665E;
-  --primary: #0E5A43;
-  --tint: #E3F1EB;
-  --ink: #112A20;
+  --bg: #FCFDFB;  --bg-subtle: #F4F7F5;  --card: #FFFFFF;  --border: #DBE4DF;
+  --fg: #111C17;  --muted: #53665E;      --primary: #0E5A43; --tint: #E3F1EB;
   --grid: rgba(14, 90, 67, 0.06);
-  --missing: #9A6510;
-  --missing-fg: #7A4F0A;
-  --missing-bg: #FBF4E6;
-  --d-bg: #0A110E;
-  --d-elevated: #14221C;
-  --d-border: #1F332A;
-  --d-fg: #EBF3EF;
-  --d-muted: #8FA69B;
-  --d-primary: #2FB886;
-  --d-grid: rgba(56, 189, 140, 0.07);
-  --sans: 'Instrument Sans', 'IBM Plex Sans Arabic', Arial, sans-serif;
-  --serif: 'Noto Serif', Georgia, serif;
-  --mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --d-bg: #0A110E; --d-card: #14221C;    --d-border: #1F332A; --d-fg: #EBF3EF;
+  --d-muted: #8FA69B; --mint: #2FB886;   --d-grid: rgba(56, 189, 140, 0.07);
+  --amber: #D9A441;                       /* the app's "missing" colour, dark-mode tone */
+
+  --sans: 'Instrument Sans', 'Instrument Sans Local', 'IBM Plex Sans Arabic', sans-serif;
+  --serif: 'Instrument Serif', 'Instrument Serif Local', serif;
+  --mono: 'IBM Plex Mono', 'IBM Plex Mono Local', monospace;
+  --arabic: 'IBM Plex Sans Arabic', sans-serif;
+
+  --pad: 128px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --stage-bg: #0A110E;
+  --slide-bg: #FCFDFB;
 }
 
-section {
-  padding: 128px;
-  font-family: var(--sans);
-  color: var(--fg);
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE (frontend-slides viewport-base.css, in full)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+/* Print and PDF: one 1920×1080 page per slide, every animation at its end state. */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .chrome, .count, .notes-panel, .edit-hotzone, .edit-toggle { display: none !important; }
+}
+
+/* ?static (exports and screenshots): no entrance motion, every slide at its end state */
+html.static *, html.static *::before, html.static *::after { animation: none !important; transition: none !important; }
+html.static .chrome, html.static .count, html.static .edit-toggle { display: none !important; }
+
+/* ===========================================
+   SLIDE GROUND: the app's 48 px grid, light and dark
+   =========================================== */
+.slide {
+  font-family: var(--sans); color: var(--fg);
   background-color: var(--bg);
-  background-image: linear-gradient(to right, var(--grid) 2px, transparent 2px), linear-gradient(to bottom, var(--grid) 2px, transparent 2px);
-  background-size: 48px 48px;
-  background-position: -2px -2px;
-  display: flex;
-  flex-direction: column;
+  background-image: linear-gradient(to right, var(--grid) 2px, transparent 2px),
+                    linear-gradient(to bottom, var(--grid) 2px, transparent 2px);
+  background-size: 48px 48px; background-position: -2px -2px;
+  padding: var(--pad);
+  transition: opacity .5s ease, visibility .5s;
 }
-section.subtle { background-color: var(--bg-subtle); }
-section.dark {
-  background-color: var(--d-bg);
-  background-image: linear-gradient(to right, var(--d-grid) 2px, transparent 2px), linear-gradient(to bottom, var(--d-grid) 2px, transparent 2px);
-  color: var(--d-fg);
+.slide.subtle { background-color: var(--bg-subtle); }
+.slide.dark {
+  color: var(--d-fg); background-color: var(--d-bg);
+  background-image: linear-gradient(to right, var(--d-grid) 1px, transparent 1px),
+                    linear-gradient(to bottom, var(--d-grid) 1px, transparent 1px);
+  background-position: 0 0;
 }
+.slide > aside.notes { display: none; }
 
-/* Type scale: 112 / 64 / 40 / 28 / 24. Medium weights, as in the app. */
-.eyebrow { font-size: 24px; font-weight: 600; color: var(--primary); margin: 0 0 24px; }
-h1 { font-size: 112px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; margin: 0; }
-h2 { font-size: 64px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
-h3 { font-size: 40px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
-p { font-size: 28px; line-height: 1.45; margin: 0; }
-.lede { color: var(--muted); }
-section.dark .lede { color: var(--d-muted); }
+/* ===========================================
+   TYPE
+   =========================================== */
+.eyebrow { font-family: var(--mono); font-size: 22px; color: var(--primary); display: flex; align-items: center; gap: 16px; }
+.eyebrow::before { content: ''; width: 40px; height: 2px; background: currentColor; }
+.dark .eyebrow { color: var(--mint); }
+h1 { font-size: 100px; line-height: 1.02; font-weight: 500; letter-spacing: -0.03em; }
+h2 { font-size: 72px; line-height: 1.05; font-weight: 500; letter-spacing: -0.025em; margin-top: 28px; }
+h3 { font-size: 38px; line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; }
+em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.lede { font-size: 32px; line-height: 1.4; color: var(--muted); }
+.dark .lede { color: var(--d-muted); }
+.desc { font-size: 27px; line-height: 1.42; color: var(--muted); }
 .mono { font-family: var(--mono); }
 .ar { font-family: var(--arabic); }
+.card { background: var(--card); border: 2px solid var(--border); border-radius: 24px; }
+.chip { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 12px;
+        font-family: var(--mono); font-size: 22px; background: var(--tint); color: var(--primary); white-space: nowrap; }
 
-/* Card and icon tile, as on the app's home screen */
-.card { background: var(--bg-elevated); border: 2px solid var(--border); border-radius: 24px; box-shadow: 0 2px 4px rgba(10, 28, 20, 0.04); }
-.tile { width: 72px; height: 72px; border-radius: 16px; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.tile svg { width: 36px; height: 36px; }
+/* ===========================================
+   MOTION
+   Base state is the final state (print, PDF, no-JS).
+   The entrance plays only while a slide carries .visible;
+   leaving and coming back replays it. --d sets each element's delay.
+   =========================================== */
+@keyframes rise  { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fade  { from { opacity: 0; } }
+@keyframes pop   { from { opacity: 0; transform: scale(.6); } }
+@keyframes wipe  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes draw  { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes type  { from { width: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes pagein { from { opacity: 0; transform: translateX(40px); } }
+.slide.visible .r   { animation: rise .9s var(--ease) both; animation-delay: var(--d, 0s); }
+.slide.visible .f   { animation: fade 1s ease both;        animation-delay: var(--d, 0s); }
+.slide.visible .p   { animation: pop .6s var(--ease) both;  animation-delay: var(--d, 0s); }
+.slide.visible .w   { animation: wipe 1.1s var(--ease) both; animation-delay: var(--d, 0s); }
+svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: center; }
 
-/* Slide 1: the problem */
-.split { display: flex; gap: 96px; align-items: center; flex: 1; }
-.split .left { flex: 1.15; display: flex; flex-direction: column; gap: 40px; }
-.split .left h1 { font-size: 88px; }
-.chat { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 40px; }
-.chat .tag { font-size: 24px; color: var(--muted); }
-.chat .q { align-self: flex-end; max-width: 560px; background: var(--bg-muted); border-radius: 22px; padding: 22px 30px; font-size: 28px; }
-.chat .a { max-width: 600px; font-size: 28px; line-height: 1.5; }
-.chat .gap { border: 2px dashed var(--missing); background: var(--missing-bg); color: var(--missing-fg); border-radius: 16px; padding: 20px 28px; font-size: 28px; font-weight: 600; }
+/* ===========================================
+   SLIDE 1: THE PROBLEM (dark). The chatbot's answer trails off to no source.
+   =========================================== */
+#problem .left { position: absolute; left: var(--pad); top: 236px; width: 820px; }
+#problem h1 em { color: var(--amber); }
+#problem .lede { margin-top: 44px; width: 740px; }
+#problem .eyebrow { position: absolute; left: var(--pad); top: var(--pad); }
+#problem .chat { position: absolute; left: 1040px; top: 236px; width: 752px; padding: 44px 48px 40px;
+                 background: var(--d-card); border: 2px solid var(--d-border); border-radius: 24px; }
+#problem .tag { font-family: var(--mono); font-size: 19px; color: var(--d-muted); }
+.bubble { font-size: 30px; line-height: 1.38; padding: 22px 28px; border-radius: 20px; max-width: 560px; }
+.bubble.q { margin: 32px 0 0 auto; background: #1C3B2F; border-bottom-right-radius: 6px; width: fit-content; }
+.bubble.a { margin-top: 20px; background: #0F1A15; border: 2px solid var(--d-border); border-bottom-left-radius: 6px; width: fit-content; }
+#problem .who { display: block; font-family: var(--mono); font-size: 17px; color: var(--d-muted); margin-bottom: 8px; }
+#problem .nosource { margin-top: 36px; display: flex; align-items: center; height: 72px; }
+#problem .nosource .line { flex: 0 0 auto; }
+#problem .nosource .q-mark { width: 64px; height: 64px; border: 2px dashed var(--amber); border-radius: 16px;
+     display: grid; place-items: center; font-size: 32px; color: var(--amber); }
+#problem .nosource .lbl { margin-left: 24px; font-family: var(--mono); font-size: 20px; color: var(--amber); line-height: 1.4; }
 
-/* Slide 2: Qanun */
-.wordmark { width: 684px; height: 184px; margin-left: -28px; }
-.tagline { font-size: 40px; line-height: 1.3; color: var(--muted); margin-top: 24px; max-width: 1400px; }
-.flows { display: flex; gap: 32px; margin-top: auto; }
-.flow { flex: 1; padding: 40px; display: flex; flex-direction: column; gap: 24px; }
+/* ===========================================
+   SLIDE 2: QANUN + THE THREE FLOWS
+   =========================================== */
+#qanun .wordmark { width: 560px; height: auto; margin-left: -18px; display: block; }
+#qanun .tagline { font-size: 44px; line-height: 1.25; letter-spacing: -0.015em; margin-top: 24px; width: 1300px; }
+#qanun .tagline em { color: var(--primary); }
+#qanun .flows { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.flow { padding: 44px 44px 48px; min-height: 400px; display: flex; flex-direction: column; }
 .flow .head { display: flex; align-items: center; gap: 24px; }
-.flow .labels { font-size: 24px; color: var(--muted); }
-.flow p.desc { font-size: 26px; line-height: 1.45; color: var(--muted); }
+.tile { width: 76px; height: 76px; border-radius: 20px; background: var(--tint); display: grid; place-items: center; flex: none; }
+.tile svg { width: 38px; height: 38px; }
+.flow .labels { font-size: 23px; color: var(--muted); margin-top: 4px; }
+.flow .desc { margin-top: 32px; }
+.flow .out { margin-top: auto; padding-top: 28px; display: flex; gap: 12px; }
+.flow .out .chip { height: 42px; font-size: 19px; padding: 0 16px; }
 
-/* Slide 3: trust */
-.choices { display: flex; gap: 32px; margin-top: auto; }
-.choice { flex: 1; padding: 44px; display: flex; flex-direction: column; gap: 24px; }
-.choice .n { font-family: var(--mono); font-size: 24px; color: var(--primary); }
-.choice p.desc { font-size: 28px; color: var(--muted); }
-.idchip { align-self: flex-start; font-family: var(--mono); font-size: 24px; color: var(--primary); background: var(--tint); border-radius: 10px; padding: 8px 16px; }
+/* ===========================================
+   SLIDE 3: THREE DESIGN CHOICES
+   =========================================== */
+#trust .choices { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); top: 400px;
+                  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.choice { padding: 48px 44px; display: flex; flex-direction: column; }
+.choice .n { font-family: var(--mono); font-size: 22px; color: var(--primary); }
+.choice h3 { margin-top: 20px; }
+.choice .desc { margin-top: 20px; }
+.choice .foot { margin-top: auto; }
+.figs { display: flex; gap: 40px; }
+.figs b { display: block; font-size: 48px; font-weight: 500; letter-spacing: -0.02em; }
+.figs span { font-family: var(--mono); font-size: 19px; color: var(--muted); }
+.typed { display: inline-block; overflow: hidden; vertical-align: bottom; width: 26ch; }
+.slide.visible .typed { animation: type 1.5s steps(26) both; animation-delay: var(--d, 0s); }
+.caret { display: inline-block; width: 2px; height: 26px; margin-left: 4px; background: var(--primary); animation: blink 1s steps(1) infinite; }
+.refuse { align-self: flex-start; display: flex; align-items: center; gap: 14px; font-size: 22px; color: #7A4F0A; background: #FBF4E6;
+          border: 2px solid #EBD9B4; border-radius: 12px; padding: 14px 18px; line-height: 1.3; }
 
-/* Slide 4: numbers */
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: auto; }
-.stat { padding: 40px 32px; display: flex; flex-direction: column; gap: 16px; }
-.stat .big { font-size: 64px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--primary); }
-.stat .what { font-size: 24px; line-height: 1.4; color: var(--fg); }
-.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--muted); }
-section.footed { padding: 128px 128px 160px; }
+/* ===========================================
+   SLIDE 4: NUMBERS (counters animate on entry)
+   =========================================== */
+#numbers { padding-top: 112px; }
+#numbers h2 { font-size: 60px; }
+#numbers .grid { position: absolute; left: var(--pad); right: var(--pad); top: 340px; height: 548px;
+                 display: grid; grid-template-columns: 640px 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; }
+.stat { padding: 36px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.stat .big { font-size: 104px; line-height: 1; font-weight: 500; letter-spacing: -0.04em; color: var(--primary); font-variant-numeric: tabular-nums; }
+.stat .what { font-size: 26px; line-height: 1.35; color: var(--muted); }
+.stat.hero { grid-row: span 2; background: var(--primary); border-color: var(--primary); padding: 48px; }
+.stat.hero .big { font-size: 220px; color: #fff; }
+.stat.hero .what { color: #CFE6DC; font-size: 32px; }
+.stat.hero .unit { font-family: var(--mono); font-size: 22px; color: #9FD3BE; }
+.bar { height: 10px; border-radius: 5px; background: rgba(255,255,255,.16); overflow: hidden; margin: 28px 0 20px; }
+.bar i { display: block; height: 100%; width: 94%; background: var(--mint); border-radius: 5px; transform-origin: left; }
+.slide.visible .bar i { animation: grow 1.4s var(--ease) both; animation-delay: .5s; }
+@keyframes grow { from { transform: scaleX(0); } }
+#numbers .source { position: absolute; left: var(--pad); right: var(--pad); bottom: 80px; font-family: var(--mono); font-size: 19px; line-height: 1.5; color: var(--muted); }
 
-/* Slide 5: command */
-.code { margin-top: 48px; background: var(--ink); border-radius: 24px; padding: 48px 56px; display: flex; flex-direction: column; gap: 20px; }
-.code p { font-family: var(--mono); font-size: 30px; line-height: 1.4; color: var(--d-fg); }
-.code .cm { color: var(--d-muted); }
-.facts { display: flex; gap: 32px; margin-top: auto; }
-.fact { flex: 1; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
-.fact p.desc { font-size: 26px; color: var(--muted); }
+/* ===========================================
+   SLIDE 5: ONE COMMAND, ANY MODEL (typed terminal)
+   =========================================== */
+.term { margin-top: 48px; background: var(--d-bg); border-radius: 24px; padding: 0 0 40px; color: var(--d-fg); overflow: hidden; }
+.term .bar-top { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 28px; border-bottom: 1px solid var(--d-border); }
+.term .bar-top i { width: 14px; height: 14px; border-radius: 50%; background: #24382F; }
+.term .bar-top span { margin-left: 16px; font-family: var(--mono); font-size: 17px; color: var(--d-muted); }
+.term .cmds { padding: 28px 44px 0; font-family: var(--mono); font-size: 28px; line-height: 1.5; }
+.term .cmds p { white-space: nowrap; }
+.term .cmds p + p { margin-top: 14px; }
+.term .cm { color: var(--d-muted); }
+.term .pr { color: var(--mint); margin-right: 14px; }
+.term .kv { color: var(--amber); }
+#command .facts { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.fact { padding: 36px 40px; }
+.fact h3 { font-size: 36px; }
+.fact .desc { margin-top: 10px; font-size: 25px; }
+.fact.zero h3 { color: var(--primary); }
 
-/* Slide 6: close, in the app's dark mode */
-.close-body { display: flex; flex-direction: column; gap: 48px; margin-top: auto; margin-bottom: auto; }
-.close-body .wordmark { width: 513px; height: 138px; margin-left: -21px; }
-.close-id { align-self: flex-start; font-family: var(--mono); font-size: 40px; color: var(--d-fg); background: var(--d-elevated); border: 2px solid var(--d-border); border-radius: 16px; padding: 16px 28px; }
-.credit { font-size: 24px; color: var(--d-muted); }
+/* ===========================================
+   SLIDE 6: CLOSE (dark). The Provenance Grid plate: a passage traced to its citation.
+   =========================================== */
+#close { padding: 0; }
+#close .hero { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#close .hero .h-grid { display: none; }
+#close .copy { position: absolute; left: var(--pad); top: var(--pad); width: 880px; }
+#close .wordmark { width: 380px; height: auto; margin-left: -12px; display: block; }
+#close h1 { margin-top: 64px; font-size: 108px; }
+#close h1 em { color: var(--mint); }
+#close .lede { margin-top: 28px; }
+#close .credit { position: absolute; left: var(--pad); bottom: 72px; font-family: var(--mono); font-size: 19px; color: var(--d-muted); }
+.hero .h-trace { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.visible .hero .h-page   { animation: pagein 1.2s var(--ease) both; }
+.slide.visible .hero .h-lit    { animation: fade .7s ease both; animation-delay: 1.1s; }
+.slide.visible .hero .h-dot    { animation: pop .5s var(--ease) both; animation-delay: 1.6s; }
+.slide.visible .hero .h-trace  { animation: draw 1.2s cubic-bezier(.65,0,.35,1) both; animation-delay: 1.8s; }
+.slide.visible .hero .h-tick   { animation: fade .4s ease both; animation-delay: 2.4s; }
+.slide.visible .hero .h-marker { animation: pop .6s var(--ease) both; animation-delay: 2.9s; }
+.slide.visible .hero .h-lab    { animation: fade .8s ease both; animation-delay: 3.2s; }
 
-/* Arrival motion: the plain rule is the finished look */
-@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-.chat .q { animation: rise 500ms ease-out both; }
-.chat .a { animation: rise 500ms ease-out 250ms both; }
-.chat .gap { animation: rise 500ms ease-out 650ms both; }
-.flow, .choice, .stat, .fact { animation: rise 500ms ease-out both; }
-.flow:nth-child(2), .choice:nth-child(2), .stat:nth-child(2), .fact:nth-child(2) { animation-delay: 120ms; }
-.flow:nth-child(3), .choice:nth-child(3), .stat:nth-child(3), .fact:nth-child(3) { animation-delay: 240ms; }
-.stat:nth-child(4) { animation-delay: 360ms; }
-.stat:nth-child(5) { animation-delay: 480ms; }
-</style></head><body><div class="stage"><section id="problem" data-transition="fade">
-<p class="eyebrow">The problem</p>
-<div class="split">
-<div class="left">
-<h1>An answer you can’t check is worth nothing.</h1>
-<p class="lede">Algerian law is published in the Journal officiel: thousands of issues, in French and in Arabic. A general chatbot answers with one confident sentence and no source.</p>
-</div>
-<div class="chat card">
-<p class="tag">A typical chatbot exchange (illustration)</p>
-<p class="q">« Ma résidence peut-elle être saisie pour les dettes de mon activité ? »</p>
-<p class="a">« La loi protège votre résidence dans ce cas. »</p>
-<p class="gap">Which law? Which article? Which page?</p>
-</div>
-</div>
-<aside>0:00 – 0:20. “In Algeria, the law is published in the Journal officiel: thousands of issues, in French and in Arabic. When you need an answer, a general chatbot gives you a confident sentence and no source. For law, an answer you can’t check is worth nothing.”</aside>
+/* ===========================================
+   PRESENTER CHROME (outside the stage)
+   progress line · slide count · notes panel (N) · fullscreen (F)
+   =========================================== */
+.chrome { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 900; background: rgba(255,255,255,.06); }
+.chrome i { display: block; height: 100%; background: var(--mint); transition: width .5s var(--ease); }
+.count { position: fixed; right: 20px; bottom: 14px; z-index: 900; font: 13px var(--mono); color: rgba(143,166,155,.7); }
+.notes-panel { position: fixed; left: 24px; right: 24px; bottom: 24px; max-height: 42vh; overflow: auto; z-index: 950;
+  background: rgba(10,17,14,.94); color: #EBF3EF; border: 1px solid #1F332A; border-radius: 16px; padding: 20px 24px;
+  font: 17px/1.5 var(--sans); white-space: pre-wrap; display: none; }
+.notes-panel.on { display: block; }
+.notes-panel .t { font: 14px var(--mono); color: var(--mint); margin-bottom: 8px; }
+
+/* ===========================================
+   INLINE EDITING (frontend-slides default): hover the top-left corner or press E
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .3s;
+  font: 13px var(--mono); background: #14221C; color: #EBF3EF; border: 1px solid #1F332A; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.editing [contenteditable="true"] { outline: 2px dashed rgba(47,184,134,.5); outline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ======================= 1 · THE PROBLEM ======================= -->
+<section class="slide dark" id="problem">
+  <p class="eyebrow f">The problem</p>
+  <div class="left">
+    <h1 class="r" style="--d:.15s">An answer you can’t check is worth <em>nothing.</em></h1>
+    <p class="lede r" style="--d:.35s">Algerian law is published in the Journal officiel: thousands of issues, in French and in Arabic. A general chatbot answers with one confident sentence and no source.</p>
+  </div>
+  <div class="chat r" style="--d:.5s">
+    <p class="tag">A typical chatbot exchange · illustration</p>
+    <p class="bubble q r" style="--d:.9s">« Ma résidence peut-elle être saisie pour les dettes de mon activité ? »</p>
+    <p class="bubble a r" style="--d:1.5s"><span class="who">chatbot</span>« La loi protège votre résidence dans ce cas. »</p>
+    <div class="nosource">
+      <svg class="line w" style="--d:2.2s" width="200" height="4" viewBox="0 0 200 4"><line x1="0" y1="2" x2="200" y2="2" stroke="#D9A441" stroke-width="2" stroke-dasharray="8 10"/></svg>
+      <div class="q-mark p" style="--d:3.1s">?</div>
+      <p class="lbl f" style="--d:3.4s">Which law? Which article?<br>Which page?</p>
+    </div>
+  </div>
+  <aside class="notes">0:00 – 0:20. “In Algeria, the law is published in the Journal officiel: thousands of issues, in French and in Arabic. When you need an answer, a general chatbot gives you a confident sentence and no source. For law, an answer you can’t check is worth nothing.”</aside>
 </section>
-<section id="qanun" data-transition="fade">
-<svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#0E5A43"/>
+
+<!-- ======================= 2 · QANUN ======================= -->
+<section class="slide" id="qanun">
+  <div class="r"><svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#0E5A43"/>
 <path d="M64.2616 18.4684L70.4814 24.6346C76.3489 30.4516 76.3899 39.9237 70.5729 45.7913L46.3166 70.2584C40.4996 76.126 31.0274 76.1669 25.1599 70.35L18.9401 64.1838C13.0726 58.3668 13.0316 48.8946 18.8486 43.0271L43.1049 18.56C48.9219 12.6924 58.3941 12.6514 64.2616 18.4684Z" stroke-width="8.1601" stroke="#0E5A43"/>
 <path d="M124.107 70.1155C119.747 70.1155 115.907 69.1755 112.587 67.2955C109.307 65.3755 106.747 62.7355 104.907 59.3755C103.067 56.0155 102.147 52.1355 102.147 47.7355C102.147 43.3755 103.067 39.5555 104.907 36.2755C106.747 32.9555 109.287 30.3755 112.527 28.5355C115.807 26.6555 119.527 25.7155 123.687 25.7155C127.927 25.7155 131.667 26.6555 134.907 28.5355C138.187 30.3755 140.747 32.9555 142.587 36.2755C144.427 39.5955 145.347 43.4355 145.347 47.7955C145.347 50.7155 144.867 53.4755 143.907 56.0755C142.947 58.6355 141.467 60.8155 139.467 62.6155C137.467 64.4155 134.867 65.7155 131.667 66.5155L124.107 70.1155ZM123.687 64.0555C126.407 64.0555 128.787 63.3955 130.827 62.0755C132.907 60.7155 134.527 58.7955 135.687 56.3155C136.847 53.8355 137.427 50.9555 137.427 47.6755C137.427 44.5555 136.847 41.8355 135.687 39.5155C134.567 37.1555 132.967 35.3355 130.887 34.0555C128.847 32.7355 126.447 32.0755 123.687 32.0755C120.967 32.0755 118.567 32.7355 116.487 34.0555C114.447 35.3355 112.867 37.1355 111.747 39.4555C110.627 41.7755 110.067 44.5155 110.067 47.6755C110.067 50.9955 110.627 53.8955 111.747 56.3755C112.907 58.8155 114.507 60.7155 116.547 62.0755C118.627 63.3955 121.007 64.0555 123.687 64.0555ZM124.107 70.1155L123.747 64.7155L147.387 63.3355V69.5155C144.867 69.5155 142.647 69.5355 140.727 69.5755C138.847 69.6555 137.067 69.7355 135.387 69.8155C133.747 69.8955 132.027 69.9555 130.227 69.9955C128.427 70.0755 126.387 70.1155 124.107 70.1155ZM171.308 69.5155C171.108 68.7155 170.948 67.8355 170.828 66.8755C170.748 65.9155 170.708 64.7555 170.708 63.3955H170.468V48.8755C170.468 47.2755 170.008 46.0755 169.088 45.2755C168.208 44.4355 166.848 44.0155 165.008 44.0155C163.208 44.0155 161.768 44.3555 160.688 45.0355C159.648 45.6755 159.008 46.6155 158.768 47.8555H151.508C151.828 45.0155 153.188 42.7155 155.588 40.9555C157.988 39.1955 161.208 38.3155 165.248 38.3155C169.448 38.3155 172.628 39.2755 174.788 41.1955C176.948 43.0755 178.028 45.8555 178.028 49.5355V63.3955C178.028 64.3555 178.088 65.3355 178.208 66.3355C178.368 67.3355 178.588 68.3955 178.868 69.5155H171.308ZM160.688 70.1155C157.608 70.1155 155.148 69.3555 153.308 67.8355C151.508 66.2755 150.608 64.1955 150.608 61.5955C150.608 58.7955 151.628 56.5755 153.668 54.9355C155.708 53.2955 158.588 52.1955 162.308 51.6355L171.848 50.1955V54.9955L163.568 56.2555C161.768 56.5355 160.408 57.0355 159.488 57.7555C158.608 58.4755 158.168 59.4755 158.168 60.7555C158.168 61.9155 158.588 62.8155 159.428 63.4555C160.268 64.0555 161.428 64.3555 162.908 64.3555C165.068 64.3555 166.868 63.8155 168.308 62.7355C169.748 61.6555 170.468 60.3355 170.468 58.7755L171.308 63.3955C170.508 65.5955 169.188 67.2755 167.348 68.4355C165.548 69.5555 163.328 70.1155 160.688 70.1155ZM185.685 69.5155V38.9155H193.065V46.1155H193.245V69.5155H185.685ZM207.165 69.5155V50.1955C207.165 48.3155 206.685 46.8955 205.725 45.9355C204.765 44.9755 203.365 44.4955 201.525 44.4955C199.925 44.4955 198.485 44.8555 197.205 45.5755C195.965 46.2955 194.985 47.2955 194.265 48.5755C193.585 49.8555 193.245 51.3355 193.245 53.0155L192.465 45.6955C193.505 43.4555 195.025 41.6755 197.025 40.3555C199.025 38.9955 201.425 38.3155 204.225 38.3155C207.545 38.3155 210.125 39.2555 211.965 41.1355C213.845 43.0155 214.785 45.5155 214.785 48.6355V69.5155H207.165ZM303.635 69.5155V38.9155H311.015V46.1155H311.195V69.5155H303.635ZM325.115 69.5155V50.1955C325.115 48.3155 324.635 46.8955 323.675 45.9355C322.715 44.9755 321.315 44.4955 319.475 44.4955C317.875 44.4955 316.435 44.8555 315.155 45.5755C313.915 46.2955 312.935 47.2955 312.215 48.5755C311.535 49.8555 311.195 51.3355 311.195 53.0155L310.415 45.6955C311.455 43.4555 312.975 41.6755 314.975 40.3555C316.975 38.9955 319.375 38.3155 322.175 38.3155C325.495 38.3155 328.075 39.2555 329.915 41.1355C331.795 43.0155 332.735 45.5155 332.735 48.6355V69.5155H325.115Z" fill="#111C17"/>
 <path d="M220.927 39.5155H227.927V69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V39.5155Z" fill="#111C17"/>
 <path d="M295.927 62.5155V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V62.5155H295.927Z" fill="#111C17"/>
 <path d="M288.927 39.5155H295.927V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H288.927V39.5155Z" fill="#111C17"/>
-<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#0E5A43"/></svg>
-<p class="tagline">Ask, check, draft, in French and Arabic. Every claim goes to its article and its page.</p>
-<div class="flows">
-<div class="flow card">
-<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Question icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Ask</h3><p class="labels">Question · <span class="ar">سؤال</span></p></div></div>
-<p class="desc">A question answered from the Journal officiel, or refused when our collection doesn’t say.</p>
-</div>
-<div class="flow card">
-<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></div><div><h3>Check</h3><p class="labels">Vérifier · <span class="ar">تحقق</span></p></div></div>
-<p class="desc">A PDF or Word contract, read clause by clause: what’s missing or non-compliant, each with its article and a fix.</p>
-</div>
-<div class="flow card">
-<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Draft icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></div><div><h3>Draft</h3><p class="labels">Rédiger · <span class="ar">صياغة</span></p></div></div>
-<p class="desc">A document from a short brief: every obligation sourced, a placeholder for every fact the brief doesn’t give.</p>
-</div>
-</div>
-<aside>0:20 – 0:35. “Qanun answers questions, checks documents and drafts them, in French and Arabic. Every claim it makes points to a text, an article, and the exact page of the Journal officiel it comes from. Let me show you with Yacine, a photographer in Tlemcen.”
+<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#0E5A43"/></svg></div>
+  <p class="tagline r" style="--d:.2s">Ask, check, draft, in French and Arabic. Every claim goes to its <em>article</em> and its <em>page.</em></p>
+  <div class="flows">
+    <div class="flow card r" style="--d:.45s">
+      <div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Question icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Ask</h3><p class="labels">Question · <span class="ar">سؤال</span></p></div></div>
+      <p class="desc">A question answered from the Journal officiel, or refused when our collection doesn’t say.</p>
+      <div class="out"><span class="chip">answer</span><span class="chip">citations</span></div>
+    </div>
+    <div class="flow card r" style="--d:.6s">
+      <div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></div><div><h3>Check</h3><p class="labels">Vérifier · <span class="ar">تحقق</span></p></div></div>
+      <p class="desc">A PDF or Word contract, read clause by clause: what’s missing or non-compliant, each with its article and a fix.</p>
+      <div class="out"><span class="chip">findings</span><span class="chip">fixes</span></div>
+    </div>
+    <div class="flow card r" style="--d:.75s">
+      <div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Draft icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></div><div><h3>Draft</h3><p class="labels">Rédiger · <span class="ar">صياغة</span></p></div></div>
+      <p class="desc">A document from a short brief: every obligation sourced, a placeholder for every fact the brief doesn’t give.</p>
+      <div class="out"><span class="chip">document</span><span class="chip">[placeholders]</span></div>
+    </div>
+  </div>
+  <aside class="notes">0:20 – 0:35. “Qanun answers questions, checks documents and drafts them, in French and Arabic. Every claim it makes points to a text, an article, and the exact page of the Journal officiel it comes from. Let me show you with Yacine, a photographer in Tlemcen.”
 
 LIVE DEMO (0:35 – 2:10), then come back to slide 3.
 1. Ask qa_fr_049 live. Click the citation chip: side panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
@@ -175,80 +334,250 @@ LIVE DEMO (0:35 – 2:10), then come back to slide 3.
 3. Open the draft of brief_ar_01 from history (~85 s, pre-run). “It fills in what he gave, cites the obligations, and leaves placeholders, never invented names or amounts.”
 If anything fails: “Here’s the same flow recorded an hour ago.” Play the recording. Never retry live more than once.</aside>
 </section>
-<section id="trust" data-transition="fade">
-<p class="eyebrow">Why you can trust it</p>
-<h2>Three design choices</h2>
-<div class="choices">
-<div class="choice card">
-<p class="n">01</p>
-<h3>One source</h3>
-<p class="desc">Only the Journal officiel, 1 Jan 2020 to 30 Nov 2026, rebuilt by our own scripts: 1,236 issues, 179,922 passages.</p>
-</div>
-<div class="choice card">
-<p class="n">02</p>
-<h3>Citations written by code</h3>
-<p class="desc">The model picks passages. Our code writes the text, article and page from the passage itself, so an invented article can’t appear.</p>
-<p class="idchip">f2023051.loi-23-12.art84.0</p>
-</div>
-<div class="choice card">
-<p class="n">03</p>
-<h3>Refuses, never guesses</h3>
-<p class="desc">When the collection doesn’t state the rule, Qanun says so and cites nothing.</p>
-</div>
-</div>
-<aside>2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. Three: when the law isn’t in the collection, Qanun says so instead of guessing.”
+
+<!-- ======================= 3 · TRUST ======================= -->
+<section class="slide" id="trust">
+  <p class="eyebrow f">Why you can trust it</p>
+  <h2 class="r" style="--d:.1s">Three design choices</h2>
+  <div class="choices">
+    <div class="choice card r" style="--d:.3s">
+      <p class="n">01</p>
+      <h3>One source</h3>
+      <p class="desc">Only the Journal officiel, 1 Jan 2020 to 30 Nov 2026, rebuilt by our own scripts.</p>
+      <div class="foot figs"><div><b>1,236</b><span>issues</span></div><div><b>179,922</b><span>passages</span></div></div>
+    </div>
+    <div class="choice card r" style="--d:.45s">
+      <p class="n">02</p>
+      <h3>Citations written by code</h3>
+      <p class="desc">The model picks passages. Our code writes the text, article and page from the passage itself, so an invented article can’t appear.</p>
+      <div class="foot"><span class="chip"><span class="typed" style="--d:1.2s">f2023051.loi-23-12.art84.0</span><span class="caret"></span></span></div>
+    </div>
+    <div class="choice card r" style="--d:.6s">
+      <p class="n">03</p>
+      <h3>Refuses, never guesses</h3>
+      <p class="desc">When the collection doesn’t state the rule, Qanun says so and cites nothing.</p>
+      <div class="foot refuse f" style="--d:1.6s">Not stated in the collection · no citation</div>
+    </div>
+  </div>
+  <aside class="notes">2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. Three: when the law isn’t in the collection, Qanun says so instead of guessing.”
 
 The chip is a real passage ID: Loi 23-12 (public procurement), article 84, French edition, issue 51 of 2023.</aside>
 </section>
-<section id="numbers" class="subtle footed" data-transition="fade">
-<p class="eyebrow">Numbers</p>
-<h2>Measured on our own labelled set, in French and Arabic</h2>
-<div class="stats">
-<div class="stat card"><p class="big">94%</p><p class="what">right passage in the top 5 results (Hit@5)</p></div>
-<div class="stat card"><p class="big">97.6%</p><p class="what">citations exactly right</p></div>
-<div class="stat card"><p class="big">100%</p><p class="what">of questions that should be refused were refused</p></div>
-<div class="stat card"><p class="big">2.4%</p><p class="what">false refusals</p></div>
-<div class="stat card"><p class="big">23/29</p><p class="what">planted defects found, with the expected article</p></div>
-</div>
-<p class="source">Retrieval: 60 labelled questions (50 answerable). Answers: dev split, 49 questions. Check: 8 fictional documents. Model: Gemma 4 31B. Method in the README.</p>
-<aside>2:30 – 2:45. “On our labelled set: the right passage in the top 5 results 94% of the time; citations exactly right 97.6% of the time; every question that should be refused was refused, with 2.4% false refusals. On fictional documents with planted errors, it finds 23 of 29 with the right article.”
+
+<!-- ======================= 4 · NUMBERS ======================= -->
+<section class="slide subtle" id="numbers">
+  <p class="eyebrow f">Numbers</p>
+  <h2 class="r" style="--d:.1s">Measured on our own labelled set, in French and Arabic</h2>
+  <div class="grid">
+    <div class="stat card hero r" style="--d:.25s">
+      <p class="unit">Hit@5 · retrieval</p>
+      <div><p class="big" data-to="94" data-suffix="%">94%</p><div class="bar"><i></i></div>
+      <p class="what">of the time, the right passage is in the top 5 results</p></div>
+    </div>
+    <div class="stat card r" style="--d:.4s"><p class="big" data-to="97.6" data-dec="1" data-suffix="%">97.6%</p><p class="what">citations exactly right</p></div>
+    <div class="stat card r" style="--d:.5s"><p class="big" data-to="100" data-suffix="%">100%</p><p class="what">of questions that should be refused were refused</p></div>
+    <div class="stat card r" style="--d:.6s"><p class="big" data-to="2.4" data-dec="1" data-suffix="%">2.4%</p><p class="what">false refusals</p></div>
+    <div class="stat card r" style="--d:.7s"><p class="big" data-to="23" data-suffix="/29">23/29</p><p class="what">planted defects found, with the expected article</p></div>
+  </div>
+  <p class="source f" style="--d:1s">Retrieval: 60 labelled questions (50 answerable). Answers: dev split, 49 questions. Check: 8 fictional documents. Model: Gemma 4 31B. Method in the README.</p>
+  <aside class="notes">2:30 – 2:45. “On our labelled set: the right passage in the top 5 results 94% of the time; citations exactly right 97.6% of the time; every question that should be refused was refused, with 2.4% false refusals. On fictional documents with planted errors, it finds 23 of 29 with the right article.”
 
 Same figures as the README’s Numbers section. If the test-split run lands before Sat 10:00, update both together.</aside>
 </section>
-<section id="command" data-transition="fade">
-<p class="eyebrow">Open and swappable</p>
-<h2>One command, any model</h2>
-<div class="code">
-<p>./run tasks.json answers.json</p>
-<p><span class="cm"># hosted</span><br>LLM_MODEL=openai/google/gemma-4-31B ./run tasks.json answers.json</p>
-<p><span class="cm"># fully local, with Ollama</span><br>LLM_MODEL=ollama/qwen3:8b ./run tasks.json answers.json</p>
-</div>
-<div class="facts">
-<div class="fact card"><h3>One setting</h3><p class="desc">switches the model for every call, hosted or local.</p></div>
-<div class="fact card"><h3>Search on the laptop</h3><p class="desc">The embedder and reranker run locally, whatever the model.</p></div>
-<div class="fact card"><h3>$0</h3><p class="desc">for all our runs, on free credits.</p></div>
-</div>
-<aside>2:45 – 2:55. “Everything runs with one command. One setting switches the model, hosted or fully local with Ollama, and search stays on the laptop. Our whole run cost zero dinars.”</aside>
+
+<!-- ======================= 5 · ONE COMMAND ======================= -->
+<section class="slide" id="command">
+  <p class="eyebrow f">Open and swappable</p>
+  <h2 class="r" style="--d:.1s">One command, <em>any</em> model</h2>
+  <div class="term r" style="--d:.25s">
+    <div class="bar-top"><i></i><i></i><i></i><span>qanun-backend</span></div>
+    <div class="cmds">
+      <p class="w" style="--d:.7s"><span class="pr">$</span>./run tasks.json answers.json</p>
+      <p class="w" style="--d:1.4s"><span class="cm"># hosted</span></p>
+      <p class="w" style="--d:1.6s"><span class="pr">$</span><span class="kv">LLM_MODEL=openai/google/gemma-4-31B</span> ./run tasks.json answers.json</p>
+      <p class="w" style="--d:2.3s"><span class="cm"># fully local, with Ollama</span></p>
+      <p class="w" style="--d:2.5s"><span class="pr">$</span><span class="kv">LLM_MODEL=ollama/qwen3:8b</span> ./run tasks.json answers.json</p>
+    </div>
+  </div>
+  <div class="facts">
+    <div class="fact card r" style="--d:3.0s"><h3>One setting</h3><p class="desc">switches the model for every call, hosted or local.</p></div>
+    <div class="fact card r" style="--d:3.15s"><h3>Search on the laptop</h3><p class="desc">The embedder and reranker run locally, whatever the model.</p></div>
+    <div class="fact card zero r" style="--d:3.3s"><h3>$0</h3><p class="desc">for all our runs, on free credits.</p></div>
+  </div>
+  <aside class="notes">2:45 – 2:55. “Everything runs with one command. One setting switches the model, hosted or fully local with Ollama, and search stays on the laptop. Our whole run cost zero dinars.”</aside>
 </section>
-<section id="close" class="dark">
-<div class="close-body">
-<svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#2FB886"/>
+
+<!-- ======================= 6 · CLOSE ======================= -->
+<section class="slide dark" id="close">
+  <svg class="hero" aria-hidden="true" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><g class="h-grid" stroke="rgba(56,189,140,0.06)" stroke-width="1"><line x1="0.5" y1="0" x2="0.5" y2="1080"></line><line x1="48.5" y1="0" x2="48.5" y2="1080"></line><line x1="96.5" y1="0" x2="96.5" y2="1080"></line><line x1="144.5" y1="0" x2="144.5" y2="1080"></line><line x1="192.5" y1="0" x2="192.5" y2="1080"></line><line x1="240.5" y1="0" x2="240.5" y2="1080"></line><line x1="288.5" y1="0" x2="288.5" y2="1080"></line><line x1="336.5" y1="0" x2="336.5" y2="1080"></line><line x1="384.5" y1="0" x2="384.5" y2="1080"></line><line x1="432.5" y1="0" x2="432.5" y2="1080"></line><line x1="480.5" y1="0" x2="480.5" y2="1080"></line><line x1="528.5" y1="0" x2="528.5" y2="1080"></line><line x1="576.5" y1="0" x2="576.5" y2="1080"></line><line x1="624.5" y1="0" x2="624.5" y2="1080"></line><line x1="672.5" y1="0" x2="672.5" y2="1080"></line><line x1="720.5" y1="0" x2="720.5" y2="1080"></line><line x1="768.5" y1="0" x2="768.5" y2="1080"></line><line x1="816.5" y1="0" x2="816.5" y2="1080"></line><line x1="864.5" y1="0" x2="864.5" y2="1080"></line><line x1="912.5" y1="0" x2="912.5" y2="1080"></line><line x1="960.5" y1="0" x2="960.5" y2="1080"></line><line x1="1008.5" y1="0" x2="1008.5" y2="1080"></line><line x1="1056.5" y1="0" x2="1056.5" y2="1080"></line><line x1="1104.5" y1="0" x2="1104.5" y2="1080"></line><line x1="1152.5" y1="0" x2="1152.5" y2="1080"></line><line x1="1200.5" y1="0" x2="1200.5" y2="1080"></line><line x1="1248.5" y1="0" x2="1248.5" y2="1080"></line><line x1="1296.5" y1="0" x2="1296.5" y2="1080"></line><line x1="1344.5" y1="0" x2="1344.5" y2="1080"></line><line x1="1392.5" y1="0" x2="1392.5" y2="1080"></line><line x1="1440.5" y1="0" x2="1440.5" y2="1080"></line><line x1="1488.5" y1="0" x2="1488.5" y2="1080"></line><line x1="1536.5" y1="0" x2="1536.5" y2="1080"></line><line x1="1584.5" y1="0" x2="1584.5" y2="1080"></line><line x1="1632.5" y1="0" x2="1632.5" y2="1080"></line><line x1="1680.5" y1="0" x2="1680.5" y2="1080"></line><line x1="1728.5" y1="0" x2="1728.5" y2="1080"></line><line x1="1776.5" y1="0" x2="1776.5" y2="1080"></line><line x1="1824.5" y1="0" x2="1824.5" y2="1080"></line><line x1="1872.5" y1="0" x2="1872.5" y2="1080"></line><line x1="1920.5" y1="0" x2="1920.5" y2="1080"></line><line x1="0" y1="0.5" x2="1920" y2="0.5"></line><line x1="0" y1="48.5" x2="1920" y2="48.5"></line><line x1="0" y1="96.5" x2="1920" y2="96.5"></line><line x1="0" y1="144.5" x2="1920" y2="144.5"></line><line x1="0" y1="192.5" x2="1920" y2="192.5"></line><line x1="0" y1="240.5" x2="1920" y2="240.5"></line><line x1="0" y1="288.5" x2="1920" y2="288.5"></line><line x1="0" y1="336.5" x2="1920" y2="336.5"></line><line x1="0" y1="384.5" x2="1920" y2="384.5"></line><line x1="0" y1="432.5" x2="1920" y2="432.5"></line><line x1="0" y1="480.5" x2="1920" y2="480.5"></line><line x1="0" y1="528.5" x2="1920" y2="528.5"></line><line x1="0" y1="576.5" x2="1920" y2="576.5"></line><line x1="0" y1="624.5" x2="1920" y2="624.5"></line><line x1="0" y1="672.5" x2="1920" y2="672.5"></line><line x1="0" y1="720.5" x2="1920" y2="720.5"></line><line x1="0" y1="768.5" x2="1920" y2="768.5"></line><line x1="0" y1="816.5" x2="1920" y2="816.5"></line><line x1="0" y1="864.5" x2="1920" y2="864.5"></line><line x1="0" y1="912.5" x2="1920" y2="912.5"></line><line x1="0" y1="960.5" x2="1920" y2="960.5"></line><line x1="0" y1="1008.5" x2="1920" y2="1008.5"></line><line x1="0" y1="1056.5" x2="1920" y2="1056.5"></line></g><rect class="h-page" x="1072" y="112" width="672" height="912" fill="#000" opacity="0.3"></rect><rect class="h-page" x="1056" y="96" width="672" height="912" fill="#F4F7F2"></rect><rect class="h-page" x="1104" y="144" width="576" height="3" fill="#1F2E27"></rect><rect class="h-page" x="1104" y="152" width="576" height="1" fill="#1F2E27"></rect><circle class="h-page" cx="1392" cy="194" r="15" fill="none" stroke="#1F2E27" stroke-width="1.5"></circle><rect class="h-page" x="1242" y="224" width="300" height="7" fill="#1F2E27"></rect><rect class="h-page" x="1282" y="240" width="220" height="4" fill="#9AABA2"></rect><rect class="h-page" x="1104" y="264" width="576" height="1" fill="#1F2E27"></rect><rect class="h-lit" x="1088" y="636" width="304" height="132" fill="#E3F1EB"></rect><rect class="h-page" x="1104" y="295.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1160" y="296" width="208.06195388737228" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="310" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="324" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="338" width="266.45575003347165" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="352" width="85.86742382769819" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="379.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1160" y="380" width="216" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="394" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="408" width="268.95273157346656" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="422" width="268.4451261323155" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="436" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="450" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="464" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="478" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="492" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="506" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="520" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="534" width="146.5338635735837" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="561.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1160" y="562" width="209.88982112234913" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="576" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="590" width="264.1368008712944" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="604" width="268.18229263191216" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="618" width="167.43780322011457" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="645.5" width="46" height="5" fill="#0E5A43"></rect><rect class="h-page" x="1160" y="646" width="216" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="660" width="268.04392977060934" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="674" width="272" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="688" width="265.4861045430815" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="702" width="272" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="716" width="267.31688184352447" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="730" width="268.6531521001147" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="744" width="266.1147695128409" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="758" width="103.4034727313572" height="4" fill="#0E5A43"></rect><rect class="h-page" x="1104" y="785.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1160" y="786" width="209.8043989426477" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="800" width="266.61974227364163" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="814" width="269.06274562844203" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="828" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="842" width="265.57189273534897" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="856" width="265.81898983559523" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="870" width="264.7382349542986" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="884" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="898" width="266.48374786157336" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="912" width="267.6511510441318" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1104" y="926" width="144.92978605000758" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="295.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1464" y="296" width="213.31768727363908" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="310" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="324" width="268.761670622398" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="338" width="266.7178578007584" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="352" width="265.01581508899847" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="366" width="264.20279156426096" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="380" width="265.6097192753152" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="394" width="269.1147497860318" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="408" width="269.3820242282851" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="422" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="436" width="268.9145505879608" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="450" width="145.8246701222959" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="477.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1464" y="478" width="216" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="492" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="506" width="267.27338403243266" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="520" width="265.6340324774543" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="534" width="264.9429895630772" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="548" width="269.6346382748497" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="562" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="576" width="268.0134430453244" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="590" width="267.5753243861605" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="604" width="264.2364611189051" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="618" width="159.0786810684384" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="645.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1464" y="646" width="216" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="660" width="265.73710352263276" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="674" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="688" width="269.8086456012952" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="702" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="716" width="264.9728425857485" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="730" width="267.6470983660068" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="744" width="265.06526084945784" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="758" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="772" width="169.30878858664482" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="799.5" width="46" height="5" fill="#1F2E27"></rect><rect class="h-page" x="1464" y="800" width="216" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="814" width="265.03536265112245" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="828" width="268.68111056679913" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="842" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="856" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="870" width="269.16557340564464" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="884" width="272" height="4" fill="#AEBBB4"></rect><rect class="h-page" x="1408" y="898" width="122.66004487921485" height="4" fill="#AEBBB4"></rect><rect class="h-lit" x="1088" y="636" width="4" height="132" fill="#2FB886"></rect><path class="h-trace" pathLength="1" d="M 1088 702 H 630" fill="none" stroke="#2FB886" stroke-width="2"></path><line class="h-tick" x1="1008" y1="695" x2="1008" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="960" y1="695" x2="960" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="912" y1="695" x2="912" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="864" y1="695" x2="864" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="816" y1="695" x2="816" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="768" y1="695" x2="768" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="720" y1="695" x2="720" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><line class="h-tick" x1="672" y1="695" x2="672" y2="709" stroke="#2FB886" stroke-width="1" opacity="0.55"></line><circle class="h-dot" cx="1088" cy="702" r="6" fill="#2FB886"></circle><rect class="h-marker" x="570" y="672" width="60" height="60" rx="14" fill="#0A110E" stroke="#2FB886" stroke-width="2"></rect><text class="h-marker" x="600" y="713" text-anchor="middle" fill="#EBF3EF" font-family="Instrument Sans" font-size="30">1</text><text class="h-lab" x="600" y="768" text-anchor="middle" fill="#8FA69B" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">citation</text><text class="h-lab" x="843" y="680" text-anchor="middle" fill="#2FB886" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">f2023051.loi-23-12.art84.0</text><text class="h-lab" x="1056" y="1044" text-anchor="start" fill="#8FA69B" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">Journal officiel · FR · 2023 · n° 51</text></svg>
+  <div class="copy">
+    <div class="f"><svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#2FB886"/>
 <path d="M64.2616 18.4684L70.4814 24.6346C76.3489 30.4516 76.3899 39.9237 70.5729 45.7913L46.3166 70.2584C40.4996 76.126 31.0274 76.1669 25.1599 70.35L18.9401 64.1838C13.0726 58.3668 13.0316 48.8946 18.8486 43.0271L43.1049 18.56C48.9219 12.6924 58.3941 12.6514 64.2616 18.4684Z" stroke-width="8.1601" stroke="#2FB886"/>
 <path d="M124.107 70.1155C119.747 70.1155 115.907 69.1755 112.587 67.2955C109.307 65.3755 106.747 62.7355 104.907 59.3755C103.067 56.0155 102.147 52.1355 102.147 47.7355C102.147 43.3755 103.067 39.5555 104.907 36.2755C106.747 32.9555 109.287 30.3755 112.527 28.5355C115.807 26.6555 119.527 25.7155 123.687 25.7155C127.927 25.7155 131.667 26.6555 134.907 28.5355C138.187 30.3755 140.747 32.9555 142.587 36.2755C144.427 39.5955 145.347 43.4355 145.347 47.7955C145.347 50.7155 144.867 53.4755 143.907 56.0755C142.947 58.6355 141.467 60.8155 139.467 62.6155C137.467 64.4155 134.867 65.7155 131.667 66.5155L124.107 70.1155ZM123.687 64.0555C126.407 64.0555 128.787 63.3955 130.827 62.0755C132.907 60.7155 134.527 58.7955 135.687 56.3155C136.847 53.8355 137.427 50.9555 137.427 47.6755C137.427 44.5555 136.847 41.8355 135.687 39.5155C134.567 37.1555 132.967 35.3355 130.887 34.0555C128.847 32.7355 126.447 32.0755 123.687 32.0755C120.967 32.0755 118.567 32.7355 116.487 34.0555C114.447 35.3355 112.867 37.1355 111.747 39.4555C110.627 41.7755 110.067 44.5155 110.067 47.6755C110.067 50.9955 110.627 53.8955 111.747 56.3755C112.907 58.8155 114.507 60.7155 116.547 62.0755C118.627 63.3955 121.007 64.0555 123.687 64.0555ZM124.107 70.1155L123.747 64.7155L147.387 63.3355V69.5155C144.867 69.5155 142.647 69.5355 140.727 69.5755C138.847 69.6555 137.067 69.7355 135.387 69.8155C133.747 69.8955 132.027 69.9555 130.227 69.9955C128.427 70.0755 126.387 70.1155 124.107 70.1155ZM171.308 69.5155C171.108 68.7155 170.948 67.8355 170.828 66.8755C170.748 65.9155 170.708 64.7555 170.708 63.3955H170.468V48.8755C170.468 47.2755 170.008 46.0755 169.088 45.2755C168.208 44.4355 166.848 44.0155 165.008 44.0155C163.208 44.0155 161.768 44.3555 160.688 45.0355C159.648 45.6755 159.008 46.6155 158.768 47.8555H151.508C151.828 45.0155 153.188 42.7155 155.588 40.9555C157.988 39.1955 161.208 38.3155 165.248 38.3155C169.448 38.3155 172.628 39.2755 174.788 41.1955C176.948 43.0755 178.028 45.8555 178.028 49.5355V63.3955C178.028 64.3555 178.088 65.3355 178.208 66.3355C178.368 67.3355 178.588 68.3955 178.868 69.5155H171.308ZM160.688 70.1155C157.608 70.1155 155.148 69.3555 153.308 67.8355C151.508 66.2755 150.608 64.1955 150.608 61.5955C150.608 58.7955 151.628 56.5755 153.668 54.9355C155.708 53.2955 158.588 52.1955 162.308 51.6355L171.848 50.1955V54.9955L163.568 56.2555C161.768 56.5355 160.408 57.0355 159.488 57.7555C158.608 58.4755 158.168 59.4755 158.168 60.7555C158.168 61.9155 158.588 62.8155 159.428 63.4555C160.268 64.0555 161.428 64.3555 162.908 64.3555C165.068 64.3555 166.868 63.8155 168.308 62.7355C169.748 61.6555 170.468 60.3355 170.468 58.7755L171.308 63.3955C170.508 65.5955 169.188 67.2755 167.348 68.4355C165.548 69.5555 163.328 70.1155 160.688 70.1155ZM185.685 69.5155V38.9155H193.065V46.1155H193.245V69.5155H185.685ZM207.165 69.5155V50.1955C207.165 48.3155 206.685 46.8955 205.725 45.9355C204.765 44.9755 203.365 44.4955 201.525 44.4955C199.925 44.4955 198.485 44.8555 197.205 45.5755C195.965 46.2955 194.985 47.2955 194.265 48.5755C193.585 49.8555 193.245 51.3355 193.245 53.0155L192.465 45.6955C193.505 43.4555 195.025 41.6755 197.025 40.3555C199.025 38.9955 201.425 38.3155 204.225 38.3155C207.545 38.3155 210.125 39.2555 211.965 41.1355C213.845 43.0155 214.785 45.5155 214.785 48.6355V69.5155H207.165ZM303.635 69.5155V38.9155H311.015V46.1155H311.195V69.5155H303.635ZM325.115 69.5155V50.1955C325.115 48.3155 324.635 46.8955 323.675 45.9355C322.715 44.9755 321.315 44.4955 319.475 44.4955C317.875 44.4955 316.435 44.8555 315.155 45.5755C313.915 46.2955 312.935 47.2955 312.215 48.5755C311.535 49.8555 311.195 51.3355 311.195 53.0155L310.415 45.6955C311.455 43.4555 312.975 41.6755 314.975 40.3555C316.975 38.9955 319.375 38.3155 322.175 38.3155C325.495 38.3155 328.075 39.2555 329.915 41.1355C331.795 43.0155 332.735 45.5155 332.735 48.6355V69.5155H325.115Z" fill="#EBF3EF"/>
 <path d="M220.927 39.5155H227.927V69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V39.5155Z" fill="#EBF3EF"/>
 <path d="M295.927 62.5155V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V62.5155H295.927Z" fill="#EBF3EF"/>
 <path d="M288.927 39.5155H295.927V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H288.927V39.5155Z" fill="#EBF3EF"/>
-<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#2FB886"/></svg>
-<h1>The law, with its page.</h1>
-<p class="lede">Ask us to open any passage ID.</p>
-<p class="close-id">f2023051.loi-23-12.art84.0</p>
-</div>
-<p class="credit">Mcoulyin · DevFest Algiers 2026</p>
-<aside>2:55 – 3:00. “Qanun: the law, with its page. Ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).</aside>
+<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#2FB886"/></svg></div>
+    <h1 class="r" style="--d:.2s">The law, with its <em>page.</em></h1>
+    <p class="lede r" style="--d:.4s">Ask us to open any passage ID.</p>
+  </div>
+  <p class="credit f" style="--d:.6s">Mcoulyin · DevFest Algiers 2026</p>
+  <aside class="notes">2:55 – 3:00. “Qanun: the law, with its page. Ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).
+
+The traced passage is f2023051.loi-23-12.art84.0: Loi 23-12, article 84, French edition, issue 51 of 2023.</aside>
 </section>
-</div><div class="count"></div><script>const s=[...document.querySelectorAll('.stage>section')];let i=Math.max(0,Math.min(s.length-1,(parseInt(location.hash.slice(1))||1)-1));
-const st=document.querySelector('.stage'),c=document.querySelector('.count');
-function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`}
-function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,j)=>e.classList.toggle('on',j===i));c.textContent=`${i+1} / ${s.length}`;history.replaceState(null,'','#'+(i+1))}
-addEventListener('resize',fit);addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key))go(i+1);if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key))go(i-1);if(e.key==='Home')go(0);if(e.key==='End')go(s.length-1);if(e.key==='f')document.documentElement.requestFullscreen?.()});
-addEventListener('click',e=>go(e.clientX>innerWidth/3?i+1:i-1));fit();go(i);</script></body></html>
+
+</main>
+</div>
+
+<div class="chrome"><i id="progress"></i></div>
+<div class="count" id="count"></div>
+<div class="notes-panel" id="notes"></div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">edit</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   ← → Space PageUp PageDown Home End · swipe · wheel
+   N notes + timer · F fullscreen · E edit · #3 opens slide 3
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.notes = document.getElementById('notes');
+    this.t0 = null;
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    const n = parseInt(location.hash.slice(1), 10);
+    this.showSlide(Number.isFinite(n) ? n - 1 : 0);
+    setInterval(() => this.renderNotes(), 1000);
+    addEventListener('hashchange', () => {
+      const h = parseInt(location.hash.slice(1), 10);
+      if (Number.isFinite(h) && h - 1 !== this.current) this.showSlide(h - 1);
+    });
+  }
+  setupStageScale() {
+    const scale = () => {
+      const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+      this.stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
+    };
+    scale(); addEventListener('resize', scale);
+  }
+  setupKeyboardNav() {
+    document.addEventListener('keydown', e => {
+      if (e.target.isContentEditable) return;
+      const k = e.key;
+      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(k)) { e.preventDefault(); this.go(1); }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); this.go(-1); }
+      else if (k === 'Home') this.showSlide(0);
+      else if (k === 'End') this.showSlide(this.slides.length - 1);
+      else if (k === 'n' || k === 'N') { this.notes.classList.toggle('on'); this.renderNotes(); }
+      else if (k === 't' || k === 'T') { this.t0 = Date.now(); this.renderNotes(); }
+      else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    });
+  }
+  setupTouchNav() {
+    let x0 = null;
+    addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    addEventListener('touchend', e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) this.go(dx < 0 ? 1 : -1);
+    });
+  }
+  setupWheelNav() {
+    let lock = false;
+    addEventListener('wheel', e => {
+      if (lock || Math.abs(e.deltaY) < 30) return;
+      lock = true; setTimeout(() => lock = false, 800); this.go(e.deltaY > 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  go(step) { if (this.t0 === null) this.t0 = Date.now(); this.showSlide(this.current + step); }
+  showSlide(i) {
+    this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+    this.slides.forEach((s, j) => {
+      const on = j === this.current;
+      s.classList.toggle('active', on);
+      if (!on) s.classList.remove('visible');
+    });
+    // re-add .visible on the next frame so the entrance replays on every visit
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      this.slides[this.current].classList.add('visible');
+      this.runCounters(this.slides[this.current]);
+    }));
+    document.getElementById('progress').style.width = `${(this.current + 1) / this.slides.length * 100}%`;
+    document.getElementById('count').textContent = `${this.current + 1} / ${this.slides.length}`;
+    history.replaceState(null, '', `#${this.current + 1}`);
+    this.renderNotes();
+  }
+  runCounters(slide) {
+    if (document.documentElement.classList.contains('static')) return;
+    slide.querySelectorAll('[data-to]').forEach((el, k) => {
+      const to = parseFloat(el.dataset.to), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || '';
+      const t0 = performance.now() + 300 + k * 100, dur = 1300;
+      const tick = now => {
+        const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 4);
+        el.textContent = (to * e).toFixed(dec) + suf;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  renderNotes() {
+    if (!this.notes.classList.contains('on')) return;
+    const s = this.slides[this.current], a = s.querySelector('aside.notes');
+    const el = this.t0 ? Math.floor((Date.now() - this.t0) / 1000) : 0;
+    const clock = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`;
+    this.notes.innerHTML = '';
+    const t = document.createElement('p'); t.className = 't';
+    t.textContent = `slide ${this.current + 1} / ${this.slides.length} · elapsed ${clock} · T resets the timer`;
+    this.notes.append(t, document.createTextNode(a ? a.textContent.trim() : ''));
+  }
+}
+if (new URLSearchParams(location.search).has('static')) document.documentElement.classList.add('static');
+const deck = new SlidePresentation();
+
+/* ===========================================
+   INLINE EDITOR: E or the top-left corner; edits persist in localStorage; Ctrl/Cmd+S saves a copy
+   =========================================== */
+const editor = {
+  isActive: false, key: 'qanun-pitch-v2-edits',
+  targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p:not(.big), .slide .desc'); },
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    document.getElementById('editToggle').classList.toggle('active', this.isActive);
+    this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive));
+    if (!this.isActive) this.save();
+  },
+  save() { localStorage.setItem(this.key, JSON.stringify([...this.targets()].map(el => el.innerHTML))); },
+  load() {
+    try { const v = JSON.parse(localStorage.getItem(this.key) || 'null'); if (!v) return;
+      const t = this.targets(); if (v.length === t.length) t.forEach((el, i) => el.innerHTML = v[i]); } catch (_) {}
+  },
+  download() {
+    this.targets().forEach(el => el.removeAttribute('contenteditable'));
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'qanun-pitch-edited.html'; a.click();
+  }
+};
+editor.load();
+const hot = document.querySelector('.edit-hotzone'), tog = document.getElementById('editToggle');
+let hideT = null;
+const show = () => { clearTimeout(hideT); tog.classList.add('show'); };
+const hide = () => { hideT = setTimeout(() => { if (!editor.isActive) tog.classList.remove('show'); }, 400); };
+hot.addEventListener('mouseenter', show); hot.addEventListener('mouseleave', hide);
+tog.addEventListener('mouseenter', show); tog.addEventListener('mouseleave', hide);
+hot.addEventListener('click', () => editor.toggleEditMode());
+tog.addEventListener('click', () => editor.toggleEditMode());
+document.addEventListener('keydown', e => {
+  if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); editor.save(); editor.download(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Provenance Grid
+
+**Every mark knows where it came from.** Provenance Grid is a visual discipline in which nothing is shown without its origin being visible. A composition is a field of quiet, repeated marks: measured lines, regular columns, hairline rules. Out of that field one element is lifted into light, and a single continuous line traces it back to where it was found. The work is the trace, not the lifted thing. It should read like a plate from the archive of an imaginary science of origins, meticulously crafted and with the patience of someone who has catalogued ten thousand pages before drawing one.
+
+**Space is an archive.** Most of the canvas is given to density held in perfect order: columns of mark-lines whose lengths vary the way real text varies, never at random, always as if set by hand on a forme. The density is the point: the viewer must feel the weight of everything that could have been chosen. Against it, generous empty ground and precise margins hold the eye. Alignment is absolute. Every baseline sits on a grid of exact intervals, every column edge is true, the product of painstaking attention to the last half-pixel.
+
+**Color is restraint with one exception.** The ground is pale paper or deep forest night; marks are ink-dark or a muted green-grey. One accent green, used once and decisively, is reserved for the element that has been traced and the line that traces it. Tints of the same green soften the lifted area like light falling on a page. No gradient is decorative, no color is spent twice. The palette must feel calibrated over many sittings, each value chosen by a master colourist.
+
+**Scale moves from the field to the fragment.** The largest thing on the canvas is a whole, the smallest is a single reference. A page, a passage, a marker: three scales joined by one line that never breaks, never doubles back, and turns only at right angles or a single clean curve. Registration ticks, small index numerals and hairline brackets punctuate the line like surveyor's marks, systematic and sparse.
+
+**Text is a label, never a sentence.** Typography appears only as clinical annotation: a monospaced identifier, a numeral, a two-word caption in a thin face, set small and placed where a cartographer would place a scale bar. Letters belong to the drawing. They are never explanation, and they never touch another element.
+
+**The finish is the argument.** The composition must look as though it took countless hours: crisp edges, exact spacing, nothing overlapping, nothing falling off the canvas, every element breathing inside its margin. Master-level execution is not polish added at the end. It is the evidence that whatever this image claims has been checked.

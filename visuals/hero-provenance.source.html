@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Plex Mono'; src: url('file:///Users/anischedouba/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf'); }
+@font-face { font-family: 'Instrument Sans'; src: url('file:///Users/anischedouba/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Regular.ttf'); }
+html, body { margin: 0; background: #0A110E; }
+svg { display: block; }
+</style></head>
+<body>
+<svg id="c" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(() => {
+// Provenance Grid, plate I: the field (a gazette page) and the one article traced out of it.
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('c');
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+let seed = 23012; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const MINT = '#2FB886', CEDAR = '#0E5A43', TINT = '#E3F1EB', INK = '#1F2E27', MARK = '#AEBBB4';
+
+const g = el("g", { class: "h-grid", stroke: "rgba(56,189,140,0.06)", 'stroke-width': 1 });
+for (let x = 0; x <= 1920; x += 48) el('line', { x1: x + .5, y1: 0, x2: x + .5, y2: 1080 }, g);
+for (let y = 0; y <= 1080; y += 48) el('line', { x1: 0, y1: y + .5, x2: 1920, y2: y + .5 }, g);
+
+const P = { x: 1056, y: 96, w: 672, h: 912 };
+el('rect', { x: P.x + 16, y: P.y + 16, width: P.w, height: P.h, fill: '#000', opacity: .3 });
+el('rect', { x: P.x, y: P.y, width: P.w, height: P.h, fill: '#F4F7F2' });
+el('rect', { x: P.x + 48, y: P.y + 48, width: P.w - 96, height: 3, fill: INK });
+el('rect', { x: P.x + 48, y: P.y + 56, width: P.w - 96, height: 1, fill: INK });
+el('circle', { cx: P.x + P.w / 2, cy: P.y + 98, r: 15, fill: 'none', stroke: INK, 'stroke-width': 1.5 });
+el('rect', { x: P.x + P.w / 2 - 150, y: P.y + 128, width: 300, height: 7, fill: INK });
+el('rect', { x: P.x + P.w / 2 - 110, y: P.y + 144, width: 220, height: 4, fill: '#9AABA2' });
+el('rect', { x: P.x + 48, y: P.y + 168, width: P.w - 96, height: 1, fill: INK });
+
+// two columns of articles: heading row, body rows, a short last row, then a blank row
+const colW = (P.w - 96 - 32) / 2, y0 = P.y + 200, LH = 14, ROWS = Math.floor((P.h - 200 - 64) / LH);
+const articles = [];
+for (let c = 0; c < 2; c++) {
+  let r = 0;
+  while (ROWS - r >= 4) {
+    const len = 4 + Math.floor(rnd() * 9), start = r, rows = [];
+    for (let i = 0; i < len && r < ROWS; i++, r++) {
+      const last = i === len - 1;
+      rows.push({ r, head: i === 0, w: last ? colW * (.3 + rnd() * .45) : colW - (rnd() < .5 ? 0 : 2 + rnd() * 6) });
+    }
+    articles.push({ c, start, end: r - 1, rows });
+    r++;
+  }
+}
+// the traced article: a whole left-column article, its middle nearest 60 % down the page
+const target = y0 + ROWS * LH * .6;
+const lit = articles.filter(a => a.c === 0 && a.rows.length >= 7)
+  .sort((a, b) => Math.abs(y0 + (a.start + a.end) / 2 * LH - target) - Math.abs(y0 + (b.start + b.end) / 2 * LH - target))[0];
+
+const lx = P.x + 48 - 16, ly = y0 + lit.start * LH - 10, lw = colW + 32, lh = (lit.end - lit.start + 1) * LH + 6;
+el("rect", { class: "h-lit", x: lx, y: ly, width: lw, height: lh, fill: TINT });
+for (const a of articles) {
+  const x0 = P.x + 48 + a.c * (colW + 32), on = a === lit;
+  for (const row of a.rows) {
+    const y = y0 + row.r * LH;
+    let x = x0, w = row.w;
+    if (row.head) { el('rect', { x, y: y - .5, width: 46, height: 5, fill: on ? CEDAR : INK }); x += 56; w -= 56; }
+    el('rect', { x, y, width: Math.max(w, 24), height: 4, fill: on ? CEDAR : MARK });
+  }
+}
+el("rect", { class: "h-lit", x: lx, y: ly, width: 4, height: lh, fill: MINT });
+
+const ty = Math.round(ly + lh / 2), mx = 600;
+el("path", { class: "h-trace", pathLength: 1, d: `M ${lx} ${ty} H ${mx + 30}`, fill: 'none', stroke: MINT, 'stroke-width': 2 });
+for (let x = P.x - 48; x > mx + 60; x -= 48) el("line", { class: "h-tick", x1: x, y1: ty - 7, x2: x, y2: ty + 7, stroke: MINT, 'stroke-width': 1, opacity: .55 });
+el("circle", { class: "h-dot", cx: lx, cy: ty, r: 6, fill: MINT });
+el("rect", { class: "h-marker", x: mx - 30, y: ty - 30, width: 60, height: 60, rx: 14, fill: '#0A110E', stroke: MINT, 'stroke-width': 2 });
+const n = el("text", { class: "h-marker", x: mx, y: ty + 11, 'text-anchor': 'middle', fill: '#EBF3EF', 'font-family': 'Instrument Sans', 'font-size': 30 }); n.textContent = '1';
+
+const lab = (x, y, s, a = 'start', f = '#8FA69B') => { const t = el("text", { class: "h-lab", x, y, 'text-anchor': a, fill: f, "font-family": "IBM Plex Mono", 'font-size': 15, 'letter-spacing': '.04em' }); t.textContent = s; };
+lab(mx, ty + 66, 'citation', 'middle');
+lab((mx + 30 + P.x) / 2, ty - 22, 'f2023051.loi-23-12.art84.0', 'middle', MINT);
+lab(P.x, P.y + P.h + 36, 'Journal officiel · FR · 2023 · n° 51');
+})();
+</script>
+</body></html>
