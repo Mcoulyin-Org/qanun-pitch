@@ -1,0 +1,254 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Qanun pitch</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"><style>* { margin: 0 } body > section, .stage > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative; isolation: isolate }
+aside { display: none !important }
+h1, h2, h3, p { overflow-wrap: break-word; text-wrap: pretty }
+html, body { height: 100%; background: #0A110E; overflow: hidden }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+.stage > section { position: absolute; inset: 0; display: none }
+.stage > section.on { display: flex }
+.count { position: fixed; right: 16px; bottom: 12px; font: 14px system-ui, sans-serif; color: #8FA69B }</style><style>/* Qanun pitch: the app's current UI (qanun-frontend src/index.css, Dec 11): green grid ground,
+   white bordered cards, tinted icon tiles, medium-weight type; its dark mode for statements. */
+:root {
+  --bg: #FCFDFB;
+  --bg-subtle: #F4F7F5;
+  --bg-elevated: #FFFFFF;
+  --bg-muted: #EBF1EE;
+  --bg-segment: #E4ECE8;
+  --border: #DBE4DF;
+  --fg: #111C17;
+  --muted: #53665E;
+  --primary: #0E5A43;
+  --tint: #E3F1EB;
+  --ink: #112A20;
+  --grid: rgba(14, 90, 67, 0.06);
+  --missing: #9A6510;
+  --missing-fg: #7A4F0A;
+  --missing-bg: #FBF4E6;
+  --d-bg: #0A110E;
+  --d-elevated: #14221C;
+  --d-border: #1F332A;
+  --d-fg: #EBF3EF;
+  --d-muted: #8FA69B;
+  --d-primary: #2FB886;
+  --d-grid: rgba(56, 189, 140, 0.07);
+  --sans: 'Instrument Sans', 'IBM Plex Sans Arabic', Arial, sans-serif;
+  --serif: 'Noto Serif', Georgia, serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --arabic: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+}
+
+section {
+  padding: 128px;
+  font-family: var(--sans);
+  color: var(--fg);
+  background-color: var(--bg);
+  background-image: linear-gradient(to right, var(--grid) 2px, transparent 2px), linear-gradient(to bottom, var(--grid) 2px, transparent 2px);
+  background-size: 48px 48px;
+  background-position: -2px -2px;
+  display: flex;
+  flex-direction: column;
+}
+section.subtle { background-color: var(--bg-subtle); }
+section.dark {
+  background-color: var(--d-bg);
+  background-image: linear-gradient(to right, var(--d-grid) 2px, transparent 2px), linear-gradient(to bottom, var(--d-grid) 2px, transparent 2px);
+  color: var(--d-fg);
+}
+
+/* Type scale: 112 / 64 / 40 / 28 / 24. Medium weights, as in the app. */
+.eyebrow { font-size: 24px; font-weight: 600; color: var(--primary); margin: 0 0 24px; }
+h1 { font-size: 112px; line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; margin: 0; }
+h2 { font-size: 64px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
+h3 { font-size: 40px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+p { font-size: 28px; line-height: 1.45; margin: 0; }
+.lede { color: var(--muted); }
+section.dark .lede { color: var(--d-muted); }
+.mono { font-family: var(--mono); }
+.ar { font-family: var(--arabic); }
+
+/* Card and icon tile, as on the app's home screen */
+.card { background: var(--bg-elevated); border: 2px solid var(--border); border-radius: 24px; box-shadow: 0 2px 4px rgba(10, 28, 20, 0.04); }
+.tile { width: 72px; height: 72px; border-radius: 16px; background: var(--tint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tile svg { width: 36px; height: 36px; }
+
+/* Slide 1: the problem */
+.split { display: flex; gap: 96px; align-items: center; flex: 1; }
+.split .left { flex: 1.15; display: flex; flex-direction: column; gap: 40px; }
+.split .left h1 { font-size: 88px; }
+.chat { flex: 1; display: flex; flex-direction: column; gap: 24px; padding: 40px; }
+.chat .tag { font-size: 24px; color: var(--muted); }
+.chat .q { align-self: flex-end; max-width: 560px; background: var(--bg-muted); border-radius: 22px; padding: 22px 30px; font-size: 28px; }
+.chat .a { max-width: 600px; font-size: 28px; line-height: 1.5; }
+.chat .gap { border: 2px dashed var(--missing); background: var(--missing-bg); color: var(--missing-fg); border-radius: 16px; padding: 20px 28px; font-size: 28px; font-weight: 600; }
+
+/* Slide 2: Qanun */
+.wordmark { width: 684px; height: 184px; margin-left: -28px; }
+.tagline { font-size: 40px; line-height: 1.3; color: var(--muted); margin-top: 24px; max-width: 1400px; }
+.flows { display: flex; gap: 32px; margin-top: auto; }
+.flow { flex: 1; padding: 40px; display: flex; flex-direction: column; gap: 24px; }
+.flow .head { display: flex; align-items: center; gap: 24px; }
+.flow .labels { font-size: 24px; color: var(--muted); }
+.flow p.desc { font-size: 26px; line-height: 1.45; color: var(--muted); }
+
+/* Slide 3: trust */
+.choices { display: flex; gap: 32px; margin-top: auto; }
+.choice { flex: 1; padding: 44px; display: flex; flex-direction: column; gap: 24px; }
+.choice .n { font-family: var(--mono); font-size: 24px; color: var(--primary); }
+.choice p.desc { font-size: 28px; color: var(--muted); }
+.idchip { align-self: flex-start; font-family: var(--mono); font-size: 24px; color: var(--primary); background: var(--tint); border-radius: 10px; padding: 8px 16px; }
+
+/* Slide 4: numbers */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: auto; }
+.stat { padding: 40px 32px; display: flex; flex-direction: column; gap: 16px; }
+.stat .big { font-size: 64px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--primary); }
+.stat .what { font-size: 24px; line-height: 1.4; color: var(--fg); }
+.source { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--muted); }
+section.footed { padding: 128px 128px 160px; }
+
+/* Slide 5: command */
+.code { margin-top: 48px; background: var(--ink); border-radius: 24px; padding: 48px 56px; display: flex; flex-direction: column; gap: 20px; }
+.code p { font-family: var(--mono); font-size: 30px; line-height: 1.4; color: var(--d-fg); }
+.code .cm { color: var(--d-muted); }
+.facts { display: flex; gap: 32px; margin-top: auto; }
+.fact { flex: 1; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
+.fact p.desc { font-size: 26px; color: var(--muted); }
+
+/* Slide 6: close, in the app's dark mode */
+.close-body { display: flex; flex-direction: column; gap: 48px; margin-top: auto; margin-bottom: auto; }
+.close-body .wordmark { width: 513px; height: 138px; margin-left: -21px; }
+.close-id { align-self: flex-start; font-family: var(--mono); font-size: 40px; color: var(--d-fg); background: var(--d-elevated); border: 2px solid var(--d-border); border-radius: 16px; padding: 16px 28px; }
+.credit { font-size: 24px; color: var(--d-muted); }
+
+/* Arrival motion: the plain rule is the finished look */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.chat .q { animation: rise 500ms ease-out both; }
+.chat .a { animation: rise 500ms ease-out 250ms both; }
+.chat .gap { animation: rise 500ms ease-out 650ms both; }
+.flow, .choice, .stat, .fact { animation: rise 500ms ease-out both; }
+.flow:nth-child(2), .choice:nth-child(2), .stat:nth-child(2), .fact:nth-child(2) { animation-delay: 120ms; }
+.flow:nth-child(3), .choice:nth-child(3), .stat:nth-child(3), .fact:nth-child(3) { animation-delay: 240ms; }
+.stat:nth-child(4) { animation-delay: 360ms; }
+.stat:nth-child(5) { animation-delay: 480ms; }
+</style></head><body><div class="stage"><section id="problem" data-transition="fade">
+<p class="eyebrow">The problem</p>
+<div class="split">
+<div class="left">
+<h1>An answer you can’t check is worth nothing.</h1>
+<p class="lede">Algerian law is published in the Journal officiel: thousands of issues, in French and in Arabic. A general chatbot answers with one confident sentence and no source.</p>
+</div>
+<div class="chat card">
+<p class="tag">A typical chatbot exchange (illustration)</p>
+<p class="q">« Ma résidence peut-elle être saisie pour les dettes de mon activité ? »</p>
+<p class="a">« La loi protège votre résidence dans ce cas. »</p>
+<p class="gap">Which law? Which article? Which page?</p>
+</div>
+</div>
+<aside>0:00 – 0:20. “In Algeria, the law is published in the Journal officiel: thousands of issues, in French and in Arabic. When you need an answer, a general chatbot gives you a confident sentence and no source. For law, an answer you can’t check is worth nothing.”</aside>
+</section>
+<section id="qanun" data-transition="fade">
+<svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#0E5A43"/>
+<path d="M64.2616 18.4684L70.4814 24.6346C76.3489 30.4516 76.3899 39.9237 70.5729 45.7913L46.3166 70.2584C40.4996 76.126 31.0274 76.1669 25.1599 70.35L18.9401 64.1838C13.0726 58.3668 13.0316 48.8946 18.8486 43.0271L43.1049 18.56C48.9219 12.6924 58.3941 12.6514 64.2616 18.4684Z" stroke-width="8.1601" stroke="#0E5A43"/>
+<path d="M124.107 70.1155C119.747 70.1155 115.907 69.1755 112.587 67.2955C109.307 65.3755 106.747 62.7355 104.907 59.3755C103.067 56.0155 102.147 52.1355 102.147 47.7355C102.147 43.3755 103.067 39.5555 104.907 36.2755C106.747 32.9555 109.287 30.3755 112.527 28.5355C115.807 26.6555 119.527 25.7155 123.687 25.7155C127.927 25.7155 131.667 26.6555 134.907 28.5355C138.187 30.3755 140.747 32.9555 142.587 36.2755C144.427 39.5955 145.347 43.4355 145.347 47.7955C145.347 50.7155 144.867 53.4755 143.907 56.0755C142.947 58.6355 141.467 60.8155 139.467 62.6155C137.467 64.4155 134.867 65.7155 131.667 66.5155L124.107 70.1155ZM123.687 64.0555C126.407 64.0555 128.787 63.3955 130.827 62.0755C132.907 60.7155 134.527 58.7955 135.687 56.3155C136.847 53.8355 137.427 50.9555 137.427 47.6755C137.427 44.5555 136.847 41.8355 135.687 39.5155C134.567 37.1555 132.967 35.3355 130.887 34.0555C128.847 32.7355 126.447 32.0755 123.687 32.0755C120.967 32.0755 118.567 32.7355 116.487 34.0555C114.447 35.3355 112.867 37.1355 111.747 39.4555C110.627 41.7755 110.067 44.5155 110.067 47.6755C110.067 50.9955 110.627 53.8955 111.747 56.3755C112.907 58.8155 114.507 60.7155 116.547 62.0755C118.627 63.3955 121.007 64.0555 123.687 64.0555ZM124.107 70.1155L123.747 64.7155L147.387 63.3355V69.5155C144.867 69.5155 142.647 69.5355 140.727 69.5755C138.847 69.6555 137.067 69.7355 135.387 69.8155C133.747 69.8955 132.027 69.9555 130.227 69.9955C128.427 70.0755 126.387 70.1155 124.107 70.1155ZM171.308 69.5155C171.108 68.7155 170.948 67.8355 170.828 66.8755C170.748 65.9155 170.708 64.7555 170.708 63.3955H170.468V48.8755C170.468 47.2755 170.008 46.0755 169.088 45.2755C168.208 44.4355 166.848 44.0155 165.008 44.0155C163.208 44.0155 161.768 44.3555 160.688 45.0355C159.648 45.6755 159.008 46.6155 158.768 47.8555H151.508C151.828 45.0155 153.188 42.7155 155.588 40.9555C157.988 39.1955 161.208 38.3155 165.248 38.3155C169.448 38.3155 172.628 39.2755 174.788 41.1955C176.948 43.0755 178.028 45.8555 178.028 49.5355V63.3955C178.028 64.3555 178.088 65.3355 178.208 66.3355C178.368 67.3355 178.588 68.3955 178.868 69.5155H171.308ZM160.688 70.1155C157.608 70.1155 155.148 69.3555 153.308 67.8355C151.508 66.2755 150.608 64.1955 150.608 61.5955C150.608 58.7955 151.628 56.5755 153.668 54.9355C155.708 53.2955 158.588 52.1955 162.308 51.6355L171.848 50.1955V54.9955L163.568 56.2555C161.768 56.5355 160.408 57.0355 159.488 57.7555C158.608 58.4755 158.168 59.4755 158.168 60.7555C158.168 61.9155 158.588 62.8155 159.428 63.4555C160.268 64.0555 161.428 64.3555 162.908 64.3555C165.068 64.3555 166.868 63.8155 168.308 62.7355C169.748 61.6555 170.468 60.3355 170.468 58.7755L171.308 63.3955C170.508 65.5955 169.188 67.2755 167.348 68.4355C165.548 69.5555 163.328 70.1155 160.688 70.1155ZM185.685 69.5155V38.9155H193.065V46.1155H193.245V69.5155H185.685ZM207.165 69.5155V50.1955C207.165 48.3155 206.685 46.8955 205.725 45.9355C204.765 44.9755 203.365 44.4955 201.525 44.4955C199.925 44.4955 198.485 44.8555 197.205 45.5755C195.965 46.2955 194.985 47.2955 194.265 48.5755C193.585 49.8555 193.245 51.3355 193.245 53.0155L192.465 45.6955C193.505 43.4555 195.025 41.6755 197.025 40.3555C199.025 38.9955 201.425 38.3155 204.225 38.3155C207.545 38.3155 210.125 39.2555 211.965 41.1355C213.845 43.0155 214.785 45.5155 214.785 48.6355V69.5155H207.165ZM303.635 69.5155V38.9155H311.015V46.1155H311.195V69.5155H303.635ZM325.115 69.5155V50.1955C325.115 48.3155 324.635 46.8955 323.675 45.9355C322.715 44.9755 321.315 44.4955 319.475 44.4955C317.875 44.4955 316.435 44.8555 315.155 45.5755C313.915 46.2955 312.935 47.2955 312.215 48.5755C311.535 49.8555 311.195 51.3355 311.195 53.0155L310.415 45.6955C311.455 43.4555 312.975 41.6755 314.975 40.3555C316.975 38.9955 319.375 38.3155 322.175 38.3155C325.495 38.3155 328.075 39.2555 329.915 41.1355C331.795 43.0155 332.735 45.5155 332.735 48.6355V69.5155H325.115Z" fill="#111C17"/>
+<path d="M220.927 39.5155H227.927V69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V39.5155Z" fill="#111C17"/>
+<path d="M295.927 62.5155V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V62.5155H295.927Z" fill="#111C17"/>
+<path d="M288.927 39.5155H295.927V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H288.927V39.5155Z" fill="#111C17"/>
+<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#0E5A43"/></svg>
+<p class="tagline">Ask, check, draft, in French and Arabic. Every claim goes to its article and its page.</p>
+<div class="flows">
+<div class="flow card">
+<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Question icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Ask</h3><p class="labels">Question · <span class="ar">سؤال</span></p></div></div>
+<p class="desc">A question answered from the Journal officiel, or refused when our collection doesn’t say.</p>
+</div>
+<div class="flow card">
+<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></div><div><h3>Check</h3><p class="labels">Vérifier · <span class="ar">تحقق</span></p></div></div>
+<p class="desc">A PDF or Word contract, read clause by clause: what’s missing or non-compliant, each with its article and a fix.</p>
+</div>
+<div class="flow card">
+<div class="head"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="#0E5A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Draft icon"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></div><div><h3>Draft</h3><p class="labels">Rédiger · <span class="ar">صياغة</span></p></div></div>
+<p class="desc">A document from a short brief: every obligation sourced, a placeholder for every fact the brief doesn’t give.</p>
+</div>
+</div>
+<aside>0:20 – 0:35. “Qanun answers questions, checks documents and drafts them, in French and Arabic. Every claim it makes points to a text, an article, and the exact page of the Journal officiel it comes from. Let me show you with Yacine, a photographer in Tlemcen.”
+
+LIVE DEMO (0:35 – 2:10), then come back to slide 3.
+1. Ask qa_fr_049 live. Click the citation chip: side panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
+2. Switch to ع. Open the check of d05_ar_auto_entrepreneur.docx from history (~80 s to run, so pre-run). Open one finding’s citation and show the French twin. “Same article, both editions, side by side.”
+3. Open the draft of brief_ar_01 from history (~85 s, pre-run). “It fills in what he gave, cites the obligations, and leaves placeholders, never invented names or amounts.”
+If anything fails: “Here’s the same flow recorded an hour ago.” Play the recording. Never retry live more than once.</aside>
+</section>
+<section id="trust" data-transition="fade">
+<p class="eyebrow">Why you can trust it</p>
+<h2>Three design choices</h2>
+<div class="choices">
+<div class="choice card">
+<p class="n">01</p>
+<h3>One source</h3>
+<p class="desc">Only the Journal officiel, 1 Jan 2020 to 30 Nov 2026, rebuilt by our own scripts: 1,236 issues, 179,922 passages.</p>
+</div>
+<div class="choice card">
+<p class="n">02</p>
+<h3>Citations written by code</h3>
+<p class="desc">The model picks passages. Our code writes the text, article and page from the passage itself, so an invented article can’t appear.</p>
+<p class="idchip">f2023051.loi-23-12.art84.0</p>
+</div>
+<div class="choice card">
+<p class="n">03</p>
+<h3>Refuses, never guesses</h3>
+<p class="desc">When the collection doesn’t state the rule, Qanun says so and cites nothing.</p>
+</div>
+</div>
+<aside>2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. Three: when the law isn’t in the collection, Qanun says so instead of guessing.”
+
+The chip is a real passage ID: Loi 23-12 (public procurement), article 84, French edition, issue 51 of 2023.</aside>
+</section>
+<section id="numbers" class="subtle footed" data-transition="fade">
+<p class="eyebrow">Numbers</p>
+<h2>Measured on our own labelled set, in French and Arabic</h2>
+<div class="stats">
+<div class="stat card"><p class="big">94%</p><p class="what">right passage in the top 5 results (Hit@5)</p></div>
+<div class="stat card"><p class="big">97.6%</p><p class="what">citations exactly right</p></div>
+<div class="stat card"><p class="big">100%</p><p class="what">of questions that should be refused were refused</p></div>
+<div class="stat card"><p class="big">2.4%</p><p class="what">false refusals</p></div>
+<div class="stat card"><p class="big">23/29</p><p class="what">planted defects found, with the expected article</p></div>
+</div>
+<p class="source">Retrieval: 60 labelled questions (50 answerable). Answers: dev split, 49 questions. Check: 8 fictional documents. Model: Gemma 4 31B. Method in the README.</p>
+<aside>2:30 – 2:45. “On our labelled set: the right passage in the top 5 results 94% of the time; citations exactly right 97.6% of the time; every question that should be refused was refused, with 2.4% false refusals. On fictional documents with planted errors, it finds 23 of 29 with the right article.”
+
+Same figures as the README’s Numbers section. If the test-split run lands before Sat 10:00, update both together.</aside>
+</section>
+<section id="command" data-transition="fade">
+<p class="eyebrow">Open and swappable</p>
+<h2>One command, any model</h2>
+<div class="code">
+<p>./run tasks.json answers.json</p>
+<p><span class="cm"># hosted</span><br>LLM_MODEL=openai/google/gemma-4-31B ./run tasks.json answers.json</p>
+<p><span class="cm"># fully local, with Ollama</span><br>LLM_MODEL=ollama/qwen3:8b ./run tasks.json answers.json</p>
+</div>
+<div class="facts">
+<div class="fact card"><h3>One setting</h3><p class="desc">switches the model for every call, hosted or local.</p></div>
+<div class="fact card"><h3>Search on the laptop</h3><p class="desc">The embedder and reranker run locally, whatever the model.</p></div>
+<div class="fact card"><h3>$0</h3><p class="desc">for all our runs, on free credits.</p></div>
+</div>
+<aside>2:45 – 2:55. “Everything runs with one command. One setting switches the model, hosted or fully local with Ollama, and search stays on the laptop. Our whole run cost zero dinars.”</aside>
+</section>
+<section id="close" class="dark">
+<div class="close-body">
+<svg class="wordmark" viewBox="0 0 342 92" fill="none" aria-label="Qanun"><path d="M66.7578 54.2963C66.7578 54.2963 79.8623 66.0961 80.4969 67.5506C81.1314 69.005 81.2943 70.183 80.9831 71.8399C80.64 73.6671 79.9449 74.6621 78.6345 75.9809C78.3583 76.259 78.1941 76.4068 77.8888 76.6525C76.4426 77.8165 75.3791 78.3594 73.5332 78.5566C71.3671 78.788 68.7872 77.7812 68.1348 77.1521C67.4823 76.5229 54.3943 63.8932 54.3943 63.8932" stroke-width="8.1601" stroke-linecap="round" stroke-linejoin="round" stroke="#2FB886"/>
+<path d="M64.2616 18.4684L70.4814 24.6346C76.3489 30.4516 76.3899 39.9237 70.5729 45.7913L46.3166 70.2584C40.4996 76.126 31.0274 76.1669 25.1599 70.35L18.9401 64.1838C13.0726 58.3668 13.0316 48.8946 18.8486 43.0271L43.1049 18.56C48.9219 12.6924 58.3941 12.6514 64.2616 18.4684Z" stroke-width="8.1601" stroke="#2FB886"/>
+<path d="M124.107 70.1155C119.747 70.1155 115.907 69.1755 112.587 67.2955C109.307 65.3755 106.747 62.7355 104.907 59.3755C103.067 56.0155 102.147 52.1355 102.147 47.7355C102.147 43.3755 103.067 39.5555 104.907 36.2755C106.747 32.9555 109.287 30.3755 112.527 28.5355C115.807 26.6555 119.527 25.7155 123.687 25.7155C127.927 25.7155 131.667 26.6555 134.907 28.5355C138.187 30.3755 140.747 32.9555 142.587 36.2755C144.427 39.5955 145.347 43.4355 145.347 47.7955C145.347 50.7155 144.867 53.4755 143.907 56.0755C142.947 58.6355 141.467 60.8155 139.467 62.6155C137.467 64.4155 134.867 65.7155 131.667 66.5155L124.107 70.1155ZM123.687 64.0555C126.407 64.0555 128.787 63.3955 130.827 62.0755C132.907 60.7155 134.527 58.7955 135.687 56.3155C136.847 53.8355 137.427 50.9555 137.427 47.6755C137.427 44.5555 136.847 41.8355 135.687 39.5155C134.567 37.1555 132.967 35.3355 130.887 34.0555C128.847 32.7355 126.447 32.0755 123.687 32.0755C120.967 32.0755 118.567 32.7355 116.487 34.0555C114.447 35.3355 112.867 37.1355 111.747 39.4555C110.627 41.7755 110.067 44.5155 110.067 47.6755C110.067 50.9955 110.627 53.8955 111.747 56.3755C112.907 58.8155 114.507 60.7155 116.547 62.0755C118.627 63.3955 121.007 64.0555 123.687 64.0555ZM124.107 70.1155L123.747 64.7155L147.387 63.3355V69.5155C144.867 69.5155 142.647 69.5355 140.727 69.5755C138.847 69.6555 137.067 69.7355 135.387 69.8155C133.747 69.8955 132.027 69.9555 130.227 69.9955C128.427 70.0755 126.387 70.1155 124.107 70.1155ZM171.308 69.5155C171.108 68.7155 170.948 67.8355 170.828 66.8755C170.748 65.9155 170.708 64.7555 170.708 63.3955H170.468V48.8755C170.468 47.2755 170.008 46.0755 169.088 45.2755C168.208 44.4355 166.848 44.0155 165.008 44.0155C163.208 44.0155 161.768 44.3555 160.688 45.0355C159.648 45.6755 159.008 46.6155 158.768 47.8555H151.508C151.828 45.0155 153.188 42.7155 155.588 40.9555C157.988 39.1955 161.208 38.3155 165.248 38.3155C169.448 38.3155 172.628 39.2755 174.788 41.1955C176.948 43.0755 178.028 45.8555 178.028 49.5355V63.3955C178.028 64.3555 178.088 65.3355 178.208 66.3355C178.368 67.3355 178.588 68.3955 178.868 69.5155H171.308ZM160.688 70.1155C157.608 70.1155 155.148 69.3555 153.308 67.8355C151.508 66.2755 150.608 64.1955 150.608 61.5955C150.608 58.7955 151.628 56.5755 153.668 54.9355C155.708 53.2955 158.588 52.1955 162.308 51.6355L171.848 50.1955V54.9955L163.568 56.2555C161.768 56.5355 160.408 57.0355 159.488 57.7555C158.608 58.4755 158.168 59.4755 158.168 60.7555C158.168 61.9155 158.588 62.8155 159.428 63.4555C160.268 64.0555 161.428 64.3555 162.908 64.3555C165.068 64.3555 166.868 63.8155 168.308 62.7355C169.748 61.6555 170.468 60.3355 170.468 58.7755L171.308 63.3955C170.508 65.5955 169.188 67.2755 167.348 68.4355C165.548 69.5555 163.328 70.1155 160.688 70.1155ZM185.685 69.5155V38.9155H193.065V46.1155H193.245V69.5155H185.685ZM207.165 69.5155V50.1955C207.165 48.3155 206.685 46.8955 205.725 45.9355C204.765 44.9755 203.365 44.4955 201.525 44.4955C199.925 44.4955 198.485 44.8555 197.205 45.5755C195.965 46.2955 194.985 47.2955 194.265 48.5755C193.585 49.8555 193.245 51.3355 193.245 53.0155L192.465 45.6955C193.505 43.4555 195.025 41.6755 197.025 40.3555C199.025 38.9955 201.425 38.3155 204.225 38.3155C207.545 38.3155 210.125 39.2555 211.965 41.1355C213.845 43.0155 214.785 45.5155 214.785 48.6355V69.5155H207.165ZM303.635 69.5155V38.9155H311.015V46.1155H311.195V69.5155H303.635ZM325.115 69.5155V50.1955C325.115 48.3155 324.635 46.8955 323.675 45.9355C322.715 44.9755 321.315 44.4955 319.475 44.4955C317.875 44.4955 316.435 44.8555 315.155 45.5755C313.915 46.2955 312.935 47.2955 312.215 48.5755C311.535 49.8555 311.195 51.3355 311.195 53.0155L310.415 45.6955C311.455 43.4555 312.975 41.6755 314.975 40.3555C316.975 38.9955 319.375 38.3155 322.175 38.3155C325.495 38.3155 328.075 39.2555 329.915 41.1355C331.795 43.0155 332.735 45.5155 332.735 48.6355V69.5155H325.115Z" fill="#EBF3EF"/>
+<path d="M220.927 39.5155H227.927V69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V39.5155Z" fill="#EBF3EF"/>
+<path d="M295.927 62.5155V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H226.927C223.613 69.5155 220.927 66.8292 220.927 63.5155V62.5155H295.927Z" fill="#EBF3EF"/>
+<path d="M288.927 39.5155H295.927V63.5155C295.927 66.8292 293.241 69.5155 289.927 69.5155H288.927V39.5155Z" fill="#EBF3EF"/>
+<path d="M258.927 48.5155C262.793 48.5155 265.927 45.3815 265.927 41.5155C265.927 37.6495 262.793 34.5155 258.927 34.5155C255.061 34.5155 251.927 37.6495 251.927 41.5155C251.927 45.3815 255.061 48.5155 258.927 48.5155Z" fill="#2FB886"/></svg>
+<h1>The law, with its page.</h1>
+<p class="lede">Ask us to open any passage ID.</p>
+<p class="close-id">f2023051.loi-23-12.art84.0</p>
+</div>
+<p class="credit">Mcoulyin · DevFest Algiers 2026</p>
+<aside>2:55 – 3:00. “Qanun: the law, with its page. Ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).</aside>
+</section>
+</div><div class="count"></div><script>const s=[...document.querySelectorAll('.stage>section')];let i=Math.max(0,Math.min(s.length-1,(parseInt(location.hash.slice(1))||1)-1));
+const st=document.querySelector('.stage'),c=document.querySelector('.count');
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+function go(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,j)=>e.classList.toggle('on',j===i));c.textContent=`${i+1} / ${s.length}`;history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key))go(i+1);if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key))go(i-1);if(e.key==='Home')go(0);if(e.key==='End')go(s.length-1);if(e.key==='f')document.documentElement.requestFullscreen?.()});
+addEventListener('click',e=>go(e.clientX>innerWidth/3?i+1:i-1));fit();go(i);</script></body></html>
