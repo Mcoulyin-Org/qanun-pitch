@@ -273,11 +273,32 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
   font: 13px var(--mono); background: #14221C; color: #EBF3EF; border: 1px solid #1F332A; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
 .edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
 .editing [contenteditable="true"] { outline: 2px dashed rgba(47,184,134,.5); outline-offset: 4px; }
+
+/* ===========================================
+   OPENING FILM: the teaser plays over slide 1. Its last frame is slide 1's empty ground,
+   so the film disappears on that frame and slide 1's entrance plays straight on.
+   → / Space / click plays it · Esc skips it · ?nointro or a #slide in the URL leaves it out
+   =========================================== */
+.intro { position: absolute; inset: 0; z-index: 50; background: #000; cursor: pointer; }
+.intro[hidden] { display: none; }
+.intro video { display: block; width: 1920px; height: 1080px; max-width: none; max-height: none; }
+.intro .hint { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); font: 15px var(--mono);
+  color: rgba(143,166,155,.32); letter-spacing: .04em; white-space: nowrap; transition: opacity .4s; }
+.intro.playing { cursor: none; }
+.intro.playing .hint { opacity: 0; }
+html.intro-on .chrome, html.intro-on .count { opacity: 0; }
+html.static .intro { display: none !important; }
+@media print { .intro { display: none !important; } }
 </style>
 </head>
 <body>
 <div class="deck-viewport">
 <main class="deck-stage" id="deckStage">
+
+<div class="intro" id="intro" hidden>
+  <video id="introVideo" src="teaser/out/v3/qanun-teaser-v3.mp4" preload="auto" playsinline></video>
+  <p class="hint">→ play the opening film · Esc skips it</p>
+</div>
 
 <!-- ======================= 1 · THE PROBLEM ======================= -->
 <section class="slide dark" id="problem">
@@ -483,7 +504,7 @@ class SlidePresentation {
       lock = true; setTimeout(() => lock = false, 800); this.go(e.deltaY > 0 ? 1 : -1);
     }, { passive: true });
   }
-  go(step) { if (this.t0 === null) this.t0 = Date.now(); this.showSlide(this.current + step); }
+  go(step) { if (this.holding) return; if (this.t0 === null) this.t0 = Date.now(); this.showSlide(this.current + step); }
   showSlide(i) {
     this.current = Math.max(0, Math.min(i, this.slides.length - 1));
     this.slides.forEach((s, j) => {
@@ -493,6 +514,7 @@ class SlidePresentation {
     });
     // re-add .visible on the next frame so the entrance replays on every visit
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (this.holding) return; // the opening film is up: slide 1's entrance waits for it
       this.slides[this.current].classList.add('visible');
       this.runCounters(this.slides[this.current]);
     }));
@@ -527,6 +549,40 @@ class SlidePresentation {
 }
 if (new URLSearchParams(location.search).has('static')) document.documentElement.classList.add('static');
 const deck = new SlidePresentation();
+
+/* Opening film: holds the deck on slide 1 until the teaser ends or is skipped. */
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('static') || q.has('nointro') || (location.hash && location.hash !== '#1')) return;
+  const box = document.getElementById('intro'), film = document.getElementById('introVideo');
+  const root = document.documentElement, first = deck.slides[0];
+  const NEXT = ['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'];
+  deck.holding = true;
+  box.hidden = false;
+  root.classList.add('intro-on');
+  const play = () => {
+    if (box.classList.contains('playing')) return;
+    box.classList.add('playing');
+    film.play().catch(() => box.classList.remove('playing'));
+  };
+  const finish = () => {
+    if (!deck.holding) return;
+    deck.holding = false;
+    film.pause();
+    removeEventListener('keydown', onKey, true);
+    box.hidden = true;
+    root.classList.remove('intro-on');
+    first.classList.add('visible');
+    deck.runCounters(first);
+  };
+  const onKey = e => {
+    if (NEXT.includes(e.key)) { e.preventDefault(); play(); }
+    else if (e.key === 'Escape') finish();
+  };
+  addEventListener('keydown', onKey, true);
+  box.addEventListener('click', play);
+  film.addEventListener('ended', finish);
+})();
 
 /* ===========================================
    INLINE EDITOR: E or the top-left corner; edits persist in localStorage; Ctrl/Cmd+S saves a copy

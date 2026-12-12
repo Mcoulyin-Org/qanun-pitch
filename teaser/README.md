@@ -21,6 +21,8 @@ This is the opening film for the pitch. It's built in Remotion (`remotion/`), 19
 - `out/qanun-teaser-vo.mp4`: v1 plus the synthetic voiceover, −14 LUFS.
 - `out/qanun-teaser-vo-script.mp4`: the same with the voice lines burnt in.
 - `out/v2/qanun-teaser-v2.mp4` and `out/v2/qanun-teaser-v2-script.mp4`: the current cut. The voice is 10% faster with shorter pauses, there's no Draft beat, the music and effects are lower (ducked 11 dB under the voice), and it runs 25.4 s.
+- `out/visual/qanun-teaser-visual.mp4`: the visual-only cut of v3 (composition `QanunTeaserVisual`): no voice, fuller music and effects, 2.39:1 bars over the problem acts that open to full frame when Qanun arrives. −14 LUFS.
+- The deck (`../index.html`) plays v3 before slide 1.
 - `out/v3/qanun-teaser-v3.mp4` and `out/v3/qanun-teaser-v3-script.mp4`: the current cut. The v1 voice timing (normal speed, original pauses) with v2's quieter mix and no Draft beat. The riser before the cut to silence is shorter (1.6 s) and much quieter.
 
 ## Finishing it
