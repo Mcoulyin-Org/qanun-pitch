@@ -1,22 +1,25 @@
 # Qanun pitch: speaker notes
 
-## 1. An answer you can’t check is worth nothing.
+## 1. Ask about the law. Get “it depends.”
 
-0:00 – 0:20. “In Algeria, the law is published in the Journal officiel: thousands of issues, in French and in Arabic. When you need an answer, a general chatbot gives you a confident sentence and no source. For law, an answer you can’t check is worth nothing.”
+0:00 – 0:20. “Ask a chatbot a legal question and you get ‘it depends’. Depends on what? The conditions are hidden in one cautious paragraph, with no article and no page. And Algerian law is spread over thousands of Journal officiel issues, in French and in Arabic.”
 
 ## 2. qanun
 
-0:20 – 0:35. “Qanun answers questions, checks documents and drafts them, in French and Arabic. Every claim it makes points to a text, an article, and the exact page of the Journal officiel it comes from. Let me show you with Yacine, a photographer in Tlemcen.”
+0:20 – 0:35. “Qanun shows you what it depends on. You ask once, and Qanun asks back only the facts that change the answer, each with its article. Every set of answers ends in its own result: an answer, a document check or a draft, every claim pointing to its article and its page in the Journal officiel. Let me show you.”
 
-LIVE DEMO (0:35 – 2:10), then come back to slide 3.
-1. Ask qa_fr_049 live. Click the citation chip: side panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
-2. Switch to ع. Open the check of d05_ar_auto_entrepreneur.docx from history (~80 s to run, so pre-run). Open one finding’s citation and show the French twin. “Same article, both editions, side by side.”
-3. Open the draft of brief_ar_01 from history (~85 s, pre-run). “It fills in what he gave, cites the obligations, and leaves placeholders, never invented names or amounts.”
+LIVE DEMO (0:35 – 2:10), then come back to slide 3. The screens on this slide come from « Je veux vendre ma voiture » on the live back-end. Pick the demo question before Sat 10:00 and pre-run its branches.
+1. Type the question on the home screen. Answer Qanun’s questions; point at the article chip under each one. “It only asks what changes the answer, and says why.”
+2. Click an earlier question and pick the other answer: a second branch appears, the first one stays. “Change one fact, get a new scenario.”
+3. Open a conclusion’s citation chip: passage panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
+4. Compare scenarios: the branches side by side, facts, outcome and articles.
+5. On a conclusion: Draft for this scenario (pre-run, it takes over a minute). “A document built on the facts we just established.”
+6. Switch to ع: the same tree, right to left.
 If anything fails: “Here’s the same flow recorded an hour ago.” Play the recording. Never retry live more than once.
 
 ## 3. Three design choices
 
-2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. Three: when the law isn’t in the collection, Qanun says so instead of guessing.”
+2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. The same rule holds in the tree: a question Qanun asks back must cite its article, or it isn’t asked. Three: when the law isn’t in the collection, Qanun says so instead of guessing, and no scenario predicts a chance of winning.”
 
 The chip is a real passage ID: Loi 23-12 (public procurement), article 84, French edition, issue 51 of 2023.
 
@@ -33,3 +36,5 @@ Same figures as the README’s Numbers section. If the test-split run lands befo
 ## 6. The law, with its page.
 
 2:55 – 3:00. “Qanun: the law, with its page. Ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).
+
+The traced passage is f2023051.loi-23-12.art84.0: Loi 23-12, article 84, French edition, issue 51 of 2023.

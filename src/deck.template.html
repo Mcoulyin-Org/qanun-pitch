@@ -163,15 +163,19 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
 #qanun .wordmark { width: 560px; height: auto; margin-left: -18px; display: block; }
 #qanun .tagline { font-size: 44px; line-height: 1.25; letter-spacing: -0.015em; margin-top: 24px; width: 1300px; }
 #qanun .tagline em { color: var(--primary); }
-#qanun .flows { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.flow { padding: 44px 44px 48px; min-height: 400px; display: flex; flex-direction: column; }
-.flow .head { display: flex; align-items: center; gap: 24px; }
-.tile { width: 76px; height: 76px; border-radius: 20px; background: var(--tint); display: grid; place-items: center; flex: none; }
-.tile svg { width: 38px; height: 38px; }
-.flow .labels { font-size: 23px; color: var(--muted); margin-top: 4px; }
-.flow .desc { margin-top: 32px; }
-.flow .out { margin-top: auto; padding-top: 28px; display: flex; gap: 12px; }
-.flow .out .chip { height: 42px; font-size: 19px; padding: 0 16px; }
+#qanun .wordmark { width: 400px; margin-left: -13px; }
+#qanun .tagline { width: auto; font-size: 40px; margin-top: 20px; }
+#qanun .steps { position: absolute; left: var(--pad); right: var(--pad); top: 372px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+#qanun .shot { border: 2px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--card); margin-bottom: 26px; box-shadow: 0 18px 40px -24px rgba(14,90,67,.35); }
+#qanun .shot img { display: block; width: 100%; height: auto; max-width: none; max-height: none; }
+#qanun .src { position: absolute; right: var(--pad); top: 326px; font-family: var(--mono); font-size: 17px; color: var(--muted); }
+.step { }
+.step .n { font-family: var(--mono); font-size: 20px; color: var(--primary); }
+.step h3 { margin-top: 8px; font-size: 32px; }
+.step .desc { margin-top: 10px; font-size: 24px; }
+.step .kinds { margin-top: 14px; display: flex; gap: 12px; }
+.step .kind { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 14px; border-radius: 12px; background: var(--tint); color: var(--primary); font-family: var(--mono); font-size: 20px; }
+.step .kind svg { width: 22px; height: 22px; }
 
 /* ===========================================
    SLIDE 3: THREE DESIGN CHOICES
@@ -304,49 +308,48 @@ html.static .intro { display: none !important; }
 <section class="slide dark" id="problem">
   <p class="eyebrow f">The problem</p>
   <div class="left">
-    <h1 class="r" style="--d:.15s">An answer you can’t check is worth <em>nothing.</em></h1>
-    <p class="lede r" style="--d:.35s">Algerian law is published in the Journal officiel: thousands of issues, in French and in Arabic. A general chatbot answers with one confident sentence and no source.</p>
+    <h1 class="r" style="--d:.15s">Ask about the law.<br>Get “it&nbsp;<em>depends.</em>”</h1>
+    <p class="lede r" style="--d:.35s">Legal answers are conditional. A general chatbot hides the conditions in one cautious paragraph, with no article and no page.</p>
   </div>
   <div class="chat r" style="--d:.5s">
     <p class="tag">A typical chatbot exchange · illustration</p>
-    <p class="bubble q r" style="--d:.9s">« Ma résidence peut-elle être saisie pour les dettes de mon activité ? »</p>
-    <p class="bubble a r" style="--d:1.5s"><span class="who">chatbot</span>« La loi protège votre résidence dans ce cas. »</p>
+    <p class="bubble q r" style="--d:.9s">« Mon employeur peut-il renouveler mon CDD une troisième fois ? »</p>
+    <p class="bubble a r" style="--d:1.5s"><span class="who">chatbot</span>« Cela dépend de votre situation et de votre contrat. »</p>
     <div class="nosource">
       <svg class="line w" style="--d:2.2s" width="200" height="4" viewBox="0 0 200 4"><line x1="0" y1="2" x2="200" y2="2" stroke="#D9A441" stroke-width="2" stroke-dasharray="8 10"/></svg>
       <div class="q-mark p" style="--d:3.1s">?</div>
-      <p class="lbl f" style="--d:3.4s">Which law? Which article?<br>Which page?</p>
+      <p class="lbl f" style="--d:3.4s">Depends on what?<br>Which article? Which page?</p>
     </div>
   </div>
-  <aside class="notes">0:00 – 0:20. “In Algeria, the law is published in the Journal officiel: thousands of issues, in French and in Arabic. When you need an answer, a general chatbot gives you a confident sentence and no source. For law, an answer you can’t check is worth nothing.”</aside>
+  <aside class="notes">0:00 – 0:20. “Ask a chatbot a legal question and you get ‘it depends’. Depends on what? The conditions are hidden in one cautious paragraph, with no article and no page. And Algerian law is spread over thousands of Journal officiel issues, in French and in Arabic.”</aside>
 </section>
 
 <!-- ======================= 2 · QANUN ======================= -->
 <section class="slide" id="qanun">
   <div class="r">{{WORDMARK_LIGHT}}</div>
-  <p class="tagline r" style="--d:.2s">Ask, check, draft, in French and Arabic. Every claim goes to its <em>article</em> and its <em>page.</em></p>
-  <div class="flows">
-    <div class="flow card r" style="--d:.45s">
-      <div class="head"><div class="tile">{{ICON_ASK}}</div><div><h3>Ask</h3><p class="labels">Question · <span class="ar">سؤال</span></p></div></div>
-      <p class="desc">A question answered from the Journal officiel, or refused when our collection doesn’t say.</p>
-      <div class="out"><span class="chip">answer</span><span class="chip">citations</span></div>
-    </div>
-    <div class="flow card r" style="--d:.6s">
-      <div class="head"><div class="tile">{{ICON_CHECK}}</div><div><h3>Check</h3><p class="labels">Vérifier · <span class="ar">تحقق</span></p></div></div>
-      <p class="desc">A PDF or Word contract, read clause by clause: what’s missing or non-compliant, each with its article and a fix.</p>
-      <div class="out"><span class="chip">findings</span><span class="chip">fixes</span></div>
-    </div>
-    <div class="flow card r" style="--d:.75s">
-      <div class="head"><div class="tile">{{ICON_DRAFT}}</div><div><h3>Draft</h3><p class="labels">Rédiger · <span class="ar">صياغة</span></p></div></div>
-      <p class="desc">A document from a short brief: every obligation sourced, a placeholder for every fact the brief doesn’t give.</p>
-      <div class="out"><span class="chip">document</span><span class="chip">[placeholders]</span></div>
-    </div>
+  <p class="tagline r" style="--d:.2s">Qanun shows you what it <em>depends</em> on: every scenario, every article, every gazette page.</p>
+  <div class="steps">
+    <div class="step r" style="--d:.45s">
+      <div class="shot"><img src="assets/ui/step1-ask.png" alt="Qanun's home screen: one input for a question, a document to check or a brief"></div>
+      <p class="n">1</p><h3>Ask once</h3><p class="desc">A question, a contract to check or a brief, in French or Arabic.</p></div>
+    <div class="step r" style="--d:.6s">
+      <div class="shot"><img src="assets/ui/step2-asks-back.png" alt="Qanun asks back which kind of vehicle sale it is, and why, with Décret exécutif 25-169 art. 4 and the arrêté of 8 April 2026 art. 8"></div>
+      <p class="n">2</p><h3>Qanun asks back</h3><p class="desc">Only the facts that change the answer, each with its article.</p></div>
+    <div class="step r" style="--d:.75s">
+      <div class="shot"><img src="assets/ui/step3-result.png" alt="The conclusion for that path, grounded on Loi 24-08 art. 208 and verified, with Draft and Check for this scenario"></div>
+      <p class="n">3</p><h3>Each path, its own result</h3>
+      <div class="kinds"><span class="kind">{{ICON_ASK}}answer</span><span class="kind">{{ICON_CHECK}}check</span><span class="kind">{{ICON_DRAFT}}draft</span></div></div>
   </div>
-  <aside class="notes">0:20 – 0:35. “Qanun answers questions, checks documents and drafts them, in French and Arabic. Every claim it makes points to a text, an article, and the exact page of the Journal officiel it comes from. Let me show you with Yacine, a photographer in Tlemcen.”
+  <p class="src f" style="--d:1s">Qanun, live · « Je veux vendre ma voiture »</p>
+  <aside class="notes">0:20 – 0:35. “Qanun shows you what it depends on. You ask once, and Qanun asks back only the facts that change the answer, each with its article. Every set of answers ends in its own result: an answer, a document check or a draft, every claim pointing to its article and its page in the Journal officiel. Let me show you.”
 
-LIVE DEMO (0:35 – 2:10), then come back to slide 3.
-1. Ask qa_fr_049 live. Click the citation chip: side panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
-2. Switch to ع. Open the check of d05_ar_auto_entrepreneur.docx from history (~80 s to run, so pre-run). Open one finding’s citation and show the French twin. “Same article, both editions, side by side.”
-3. Open the draft of brief_ar_01 from history (~85 s, pre-run). “It fills in what he gave, cites the obligations, and leaves placeholders, never invented names or amounts.”
+LIVE DEMO (0:35 – 2:10), then come back to slide 3. The screens on this slide come from « Je veux vendre ma voiture » on the live back-end. Pick the demo question before Sat 10:00 and pre-run its branches.
+1. Type the question on the home screen. Answer Qanun’s questions; point at the article chip under each one. “It only asks what changes the answer, and says why.”
+2. Click an earlier question and pick the other answer: a second branch appears, the first one stays. “Change one fact, get a new scenario.”
+3. Open a conclusion’s citation chip: passage panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
+4. Compare scenarios: the branches side by side, facts, outcome and articles.
+5. On a conclusion: Draft for this scenario (pre-run, it takes over a minute). “A document built on the facts we just established.”
+6. Switch to ع: the same tree, right to left.
 If anything fails: “Here’s the same flow recorded an hour ago.” Play the recording. Never retry live more than once.</aside>
 </section>
 
@@ -364,17 +367,17 @@ If anything fails: “Here’s the same flow recorded an hour ago.” Play the r
     <div class="choice card r" style="--d:.45s">
       <p class="n">02</p>
       <h3>Citations written by code</h3>
-      <p class="desc">The model picks passages. Our code writes the text, article and page from the passage itself, so an invented article can’t appear.</p>
+      <p class="desc">The model picks passages; our code writes the text, article and page. The tree’s questions need an article too: no citation, no question.</p>
       <div class="foot"><span class="chip"><span class="typed" style="--d:1.2s">f2023051.loi-23-12.art84.0</span><span class="caret"></span></span></div>
     </div>
     <div class="choice card r" style="--d:.6s">
       <p class="n">03</p>
       <h3>Refuses, never guesses</h3>
-      <p class="desc">When the collection doesn’t state the rule, Qanun says so and cites nothing.</p>
+      <p class="desc">When the collection doesn’t state the rule, Qanun says so and cites nothing. No scenario predicts a chance of winning.</p>
       <div class="foot refuse f" style="--d:1.6s">Not stated in the collection · no citation</div>
     </div>
   </div>
-  <aside class="notes">2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. Three: when the law isn’t in the collection, Qanun says so instead of guessing.”
+  <aside class="notes">2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. The same rule holds in the tree: a question Qanun asks back must cite its article, or it isn’t asked. Three: when the law isn’t in the collection, Qanun says so instead of guessing, and no scenario predicts a chance of winning.”
 
 The chip is a real passage ID: Loi 23-12 (public procurement), article 84, French edition, issue 51 of 2023.</aside>
 </section>
