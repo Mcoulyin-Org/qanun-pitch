@@ -8,7 +8,9 @@ The first version (the claude.ai artifact deck) stays on the `v1` branch.
 | File | What |
 |---|---|
 | `index.html` | The deck. Open it in a browser. `→`/`Space` next, `←` back, `f` full screen, `n` speaker notes with a timer (`t` resets it), `e` edit text in place. `index.html#4` opens slide 4. |
+| Opening film | `index.html` opens on the 30 s teaser (`teaser/out/v3/qanun-teaser-v3.mp4`). The first `→`, `Space` or click plays it with sound, and when it ends slide 1's entrance plays straight on (the film's last frame is slide 1's ground). `Esc` skips it; `index.html?nointro` or any `#slide` leaves it out. Exports (`?static`, print) never show it. |
 | `qanun-pitch.pdf` | The 6 slides, one per page (1920×1080), animations at their end state. Works offline. |
+| `qanun-pitch-with-film.pptx` | PowerPoint that opens on the teaser: start the slideshow and the film plays on its own (sound on), then moves to the problem slide at 30 s. A click during the film skips it. Then the 6 slides as images, notes in the notes pane. Works offline (the film is inside the file). Built by `src/build-pptx-film.js`. |
 | `qanun-pitch.pptx` | Fallback for a PC without a browser: one full-slide image per slide, speaker notes in the notes pane. Not editable as text. |
 | `speaker-notes.md` | What to say on each slide, with timings and the live-demo steps (also in the deck, key `n`). |
 | `pitch-script.md` | The full pitch draft: story, script, slide plan, demo run sheet, demo inputs. |
@@ -33,5 +35,13 @@ for i in 1 2 3 4 5 6; do "$C" --headless=new --hide-scrollbars --window-size=192
 ```
 
 `node src/build-pptx.js .` rebuilds the PPTX (needs `pptxgenjs`).
+
+The PPTX with the film (needs `pptxgenjs` and `jszip`; PowerPoint wants a limited-range video):
+
+```bash
+ffmpeg -i teaser/out/v3/qanun-teaser-v3.mp4 -frames:v 1 export/film-cover.png
+ffmpeg -i teaser/out/v3/qanun-teaser-v3.mp4 -vf "scale=in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -profile:v high -level 4.1 -crf 18 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a copy -movflags +faststart /tmp/film.mp4
+node src/build-pptx-film.js . /tmp/film.mp4
+```
 
 Figures on slide 4 match the Numbers section of the qanun-backend README; update both together.
