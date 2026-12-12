@@ -9,7 +9,7 @@ import {UiShot} from './components/UiShot';
 import {loadFonts} from './fonts';
 import {C, FONT} from './theme';
 import {
-  CUT_TO_BLACK, END_LOGO, FOOTAGE, GAZETTE_SHOT, HANDOFF, LOGO_HIT, LOGO_IN, TAGLINE_IN, UI_IN, UI_SHOTS, VO,
+  CUT_TO_BLACK, DURATION, END_LOGO, FOOTAGE, GAZETTE_SHOT, HANDOFF, LOGO_HIT, LOGO_IN, TAGLINE_IN, UI_IN, UI_SHOTS, VO,
 } from './timeline';
 
 loadFonts();
@@ -141,62 +141,59 @@ const ScriptOverlay: React.FC = () => {
 // Sound design (creative-direction.md §6). Mixkit assets, licences in ../assets/SOURCES.md.
 const sfx = (id: string) => staticFile(`audio/sfx/mixkit-${id}.wav`);
 const Mix: React.FC = () => {
-  const duck = (f: number) => (VO_AVAILABLE && VO.some((l) => f >= l.from - 4 && f < l.to + 6) ? 0.4 : 1);
+  const duck = (f: number) => (VO_AVAILABLE && VO.some((l) => f >= l.from - 4 && f < l.to + 6) ? 0.28 : 1);
   return (
     <>
       {VO_AVAILABLE ? <Audio src={staticFile('audio/vo.wav')} /> : null}
       {/* Acts 1–2: room tone + a tense bed that builds, then stops dead at the cut to black */}
       <Sequence durationInFrames={CUT_TO_BLACK} name="Room tone">
-        <Audio src={sfx('447')} volume={(f) => interpolate(f, [0, 30, CUT_TO_BLACK - 3, CUT_TO_BLACK], [0, 0.32, 0.32, 0], clamp)} />
+        <Audio src={sfx('447')} volume={(f) => interpolate(f, [0, 30, CUT_TO_BLACK - 3, CUT_TO_BLACK], [0, 0.16, 0.16, 0], clamp)} />
       </Sequence>
       <Sequence durationInFrames={CUT_TO_BLACK} name="Music A · Silent Descent">
         <Audio
           src={staticFile('audio/music/mixkit-614.mp3')}
           trimBefore={36 * 30}
-          volume={(f) => interpolate(f, [0, 30, 400, CUT_TO_BLACK - 2, CUT_TO_BLACK], [0, 0.75, 0.95, 0.95, 0], clamp) * duck(f)}
+          volume={(f) => interpolate(f, [0, 24, CUT_TO_BLACK - 40, CUT_TO_BLACK - 2, CUT_TO_BLACK], [0, 0.42, 0.55, 0.55, 0], clamp) * duck(f)}
         />
       </Sequence>
       <Sequence from={78} durationInFrames={45} name="Page turn">
-        <Audio src={sfx('1104')} volume={0.5} />
+        <Audio src={sfx('1104')} volume={0.28} />
       </Sequence>
-      <Sequence from={150} durationInFrames={60} name="Typing">
-        <Audio src={sfx('2532')} volume={(f) => interpolate(f, [0, 8, 50, 60], [0, 0.22, 0.22, 0], clamp)} />
+      <Sequence from={150} durationInFrames={44} name="Typing">
+        <Audio src={sfx('2532')} volume={(f) => interpolate(f, [0, 6, 36, 44], [0, 0.12, 0.12, 0], clamp)} />
       </Sequence>
       <Sequence from={214} durationInFrames={45} name="Page turn 2">
-        <Audio src={sfx('1105')} volume={0.42} />
+        <Audio src={sfx('1105')} volume={0.24} />
       </Sequence>
-      <Sequence from={272} durationInFrames={90} name="Papers">
-        <Audio src={sfx('2379')} volume={(f) => interpolate(f, [0, 5, 70, 90], [0, 0.35, 0.3, 0], clamp)} />
+      <Sequence from={272} durationInFrames={80} name="Papers">
+        <Audio src={sfx('2379')} volume={(f) => interpolate(f, [0, 5, 60, 80], [0, 0.2, 0.17, 0], clamp)} />
       </Sequence>
-      <Sequence from={360} durationInFrames={CUT_TO_BLACK - 360} name="Riser">
-        <Audio src={sfx('645')} trimBefore={(9 - 2.8) * 30} volume={(f) => interpolate(f, [0, 60, 82, 84], [0.15, 0.6, 0.6, 0], clamp)} />
+      <Sequence from={CUT_TO_BLACK - 48} durationInFrames={48} name="Riser">
+        <Audio src={sfx('645')} trimBefore={(9 - 1.6) * 30} volume={(f) => interpolate(f, [0, 36, 46, 48], [0, 0.12, 0.12, 0], clamp)} />
       </Sequence>
       {/* Act 3: silence, then the strike */}
       <Sequence from={LOGO_HIT} durationInFrames={60} name="Gavel knock">
-        <Audio src={sfx('2182')} volume={0.95} />
+        <Audio src={sfx('2182')} volume={0.7} />
       </Sequence>
       <Sequence from={LOGO_HIT} durationInFrames={60} name="Sub hit">
-        <Audio src={sfx('2299')} volume={0.7} />
+        <Audio src={sfx('2299')} volume={0.45} />
       </Sequence>
       <Sequence from={LOGO_HIT + 6} name="Music B · Opalescent">
         <Audio
           src={staticFile('audio/music/mixkit-593.mp3')}
           trimBefore={56 * 30}
-          volume={(f) => interpolate(f, [0, 50, HANDOFF - LOGO_HIT - 6, 888 - LOGO_HIT - 6], [0, 0.7, 0.75, 0], clamp) * duck(f + LOGO_HIT + 6)}
+          volume={(f) => interpolate(f, [0, 40, HANDOFF - LOGO_HIT - 6, DURATION - 12 - LOGO_HIT - 6], [0, 0.4, 0.42, 0], clamp) * duck(f + LOGO_HIT + 6)}
         />
       </Sequence>
       {/* Act 4: a few quiet UI ticks */}
       <Sequence from={598} durationInFrames={30} name="Tick">
-        <Audio src={sfx('2568')} volume={0.3} />
+        <Audio src={sfx('2568')} volume={0.16} />
       </Sequence>
       <Sequence from={640} durationInFrames={30} name="Tick 2">
-        <Audio src={sfx('3124')} volume={0.25} />
-      </Sequence>
-      <Sequence from={700} durationInFrames={30} name="Tick 3">
-        <Audio src={sfx('2568')} volume={0.22} />
+        <Audio src={sfx('3124')} volume={0.14} />
       </Sequence>
       <Sequence from={END_LOGO - 6} durationInFrames={60} name="Air">
-        <Audio src={sfx('1489')} volume={0.2} />
+        <Audio src={sfx('1489')} volume={0.12} />
       </Sequence>
     </>
   );

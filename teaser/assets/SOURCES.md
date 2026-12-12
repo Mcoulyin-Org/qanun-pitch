@@ -69,7 +69,7 @@ Track pages: https://mixkit.co/free-stock-music/ (search the title).
 
 - `audio/vo.wav` is the 7 script lines read by **Kokoro-82M** (https://huggingface.co/hexgrad/Kokoro-82M, Apache-2.0), voice `af_heart`, speed 1.0, run locally (no paid API). "Qanun" is spelled "Kanoon" for the voice so it's said *ka-NOON*.
 - An alternate male voice (`am_michael`) is in `audio/vo/vo-michael.wav`.
-- `audio/vo/gen.py` generates the lines and `audio/vo/place.py` places them on the timeline.
+- `tools/vo/gen.py` generates the lines and `tools/vo/place.py` places them on the timeline.
 - A real recording replaces it at the same path.
 
 ## Product footage (Act 4)

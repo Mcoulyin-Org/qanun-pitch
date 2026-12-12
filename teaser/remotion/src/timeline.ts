@@ -1,5 +1,6 @@
-// Every cut, cue and voice line of the teaser, in frames at 30 fps (see ../creative-direction.md §3–4).
-// When the voice recording arrives, retime here; nothing else hard-codes a frame.
+// Every cut, cue and voice line of the teaser, in frames at 30 fps.
+// v3 cut: the original v1 voice timing (speed 1.0, original pauses), no Draft beat, quieter mix.
+// When a new voice recording arrives, retime here; nothing else hard-codes a frame.
 export const FPS = 30;
 export const DURATION = 900; // 30.0 s
 
@@ -20,21 +21,20 @@ export const FOOTAGE: Shot[] = [
 export const GAZETTE_SHOT = true; // shot 1 = JO n° 85 (2022) p. 5 macro instead of the stock book
 export const CUT_TO_BLACK = 444; // 14.8 s: everything stops
 export const LOGO_IN = 462; // 15.4 s: dark grid fades up
-export const LOGO_HIT = 480; // 16.0 s: the gavel strikes
+export const LOGO_HIT = 480; // 16.0 s: the gavel strikes (LOGO_IN + LogoMark HIT)
 export const UI_IN = 570; // 19.0 s
 
-// Act 4: real product shots. Missing files fall back to a marked placeholder.
+// Act 4: real product shots. Missing files fall back to a marked placeholder. No Draft beat.
 export const UI_SHOTS = [
   {from: 570, dur: 57, label: 'ASK', src: 'ui/ask.mp4', fallback: 'ui/ask-typing.mp4', trimBefore: 60},
   // On "Verify": the check recording if there is one, else the cited gazette page with Art. 8 marked.
-  {from: 627, dur: 51, label: 'VERIFY', src: 'ui/check.mp4', gazette: true},
-  {from: 678, dur: 84, label: 'DRAFT', src: 'ui/draft.mp4'},
+  {from: 627, dur: 63, label: 'VERIFY', src: 'ui/check.mp4', gazette: true},
 ] as const;
-export const END_LOGO = 762; // 25.4 s
-export const TAGLINE_IN = 774;
-export const HANDOFF = 840; // 28.0 s: logo and tagline leave, slide 1's ground remains
+export const END_LOGO = 690; // 23.0 s, with the last line
+export const TAGLINE_IN = 708;
+export const HANDOFF = 846; // 28.2 s: logo and tagline leave, slide 1's ground remains
 
-// Voice lines as placed in public/audio/vo.wav (Kokoro af_heart, see public/audio/vo/place.py).
+// Voice lines as placed in public/audio/vo.wav (Kokoro af_heart at 1.0, see tools/vo/place.py).
 export const VO = [
   {from: 24, to: 128, text: 'Every day, legal decisions shape businesses… and lives.'},
   {from: 147, to: 216, text: "But understanding the law isn't always simple."},
