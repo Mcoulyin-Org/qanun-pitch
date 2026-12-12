@@ -8,7 +8,7 @@ const film = process.argv[3];
 const FILM_MS = 30000;
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const notes = [...html.matchAll(/<aside class="notes">([\s\S]*?)<\/aside>/g)].map(m => m[1].trim());
-const titles = ['The problem', 'Qanun', 'Three design choices', 'Numbers', 'One command, any model', 'The law, with its page'];
+const titles = ['The problem', 'Who it is for', 'Qanun', 'Three design choices', 'How it works', 'Numbers', 'One command, any model', 'The law, with its page'];
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_16x9';
