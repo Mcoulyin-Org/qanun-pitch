@@ -140,22 +140,9 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
 /* ===========================================
    SLIDE 1: THE PROBLEM (dark). The chatbot's answer trails off to no source.
    =========================================== */
-#problem .left { position: absolute; left: var(--pad); top: 236px; width: 820px; }
-#problem h1 em { color: var(--amber); }
-#problem .lede { margin-top: 44px; width: 740px; }
-#problem .eyebrow { position: absolute; left: var(--pad); top: var(--pad); }
-#problem .chat { position: absolute; left: 1040px; top: 236px; width: 752px; padding: 44px 48px 40px;
-                 background: var(--d-card); border: 2px solid var(--d-border); border-radius: 24px; }
-#problem .tag { font-family: var(--mono); font-size: 19px; color: var(--d-muted); }
 .bubble { font-size: 30px; line-height: 1.38; padding: 22px 28px; border-radius: 20px; max-width: 560px; }
 .bubble.q { margin: 32px 0 0 auto; background: #1C3B2F; border-bottom-right-radius: 6px; width: fit-content; }
 .bubble.a { margin-top: 20px; background: #0F1A15; border: 2px solid var(--d-border); border-bottom-left-radius: 6px; width: fit-content; }
-#problem .who { display: block; font-family: var(--mono); font-size: 17px; color: var(--d-muted); margin-bottom: 8px; }
-#problem .nosource { margin-top: 36px; display: flex; align-items: center; height: 72px; }
-#problem .nosource .line { flex: 0 0 auto; }
-#problem .nosource .q-mark { width: 64px; height: 64px; border: 2px dashed var(--amber); border-radius: 16px;
-     display: grid; place-items: center; font-size: 32px; color: var(--amber); }
-#problem .nosource .lbl { margin-left: 24px; font-family: var(--mono); font-size: 20px; color: var(--amber); line-height: 1.4; }
 
 /* ===========================================
    SLIDE 2: QANUN + THE THREE FLOWS
@@ -238,6 +225,67 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
 /* ===========================================
    SLIDE 6: CLOSE (dark). The Provenance Grid plate: a passage traced to its citation.
    =========================================== */
+/* ===========================================
+   SLIDE 2: WHO IT'S FOR
+   =========================================== */
+#who h2 em, #how h2 em { color: var(--primary); }
+#who .choices { position: absolute; left: var(--pad); right: var(--pad); top: 372px; height: 400px;
+                display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+#who .foot { display: flex; gap: 10px; }
+#who .why { position: absolute; left: var(--pad); right: var(--pad); bottom: 104px; font-size: 26px; line-height: 1.45; color: var(--muted);
+            border-left: 4px solid var(--primary); padding-left: 28px; }
+#who .why b { color: var(--fg); font-weight: 500; }
+
+/* ===========================================
+   SLIDE 5: HOW IT WORKS (two lanes of five steps)
+   =========================================== */
+#how .lane { position: absolute; left: var(--pad); right: var(--pad); }
+#how .lane.one { top: 336px; }
+#how .lane.two { top: 610px; }
+#how .lbl { font-family: var(--mono); font-size: 20px; color: var(--primary); }
+#how .row { margin-top: 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 44px; }
+#how .node { position: relative; padding: 24px 26px; min-height: 176px; border-radius: 20px; }
+#how .node h3 { font-size: 29px; }
+#how .node p { margin-top: 10px; font-size: 21px; line-height: 1.38; color: var(--muted); }
+#how .node + .node::before { content: ''; position: absolute; left: -36px; top: 50%; width: 28px; height: 2px; background: var(--primary); }
+#how .node + .node::after { content: ''; position: absolute; left: -14px; top: calc(50% - 5px); border: 6px solid transparent; border-left: 8px solid var(--primary); border-right: 0; }
+#how .node.hi { background: var(--tint); border-color: transparent; }
+#how .node.hi h3 { color: var(--primary); }
+#how .node.dark { background: var(--primary); border-color: var(--primary); }
+#how .node.dark h3 { color: #fff; }
+#how .node.dark p { color: #CFE6DC; }
+#how .stack { position: absolute; left: var(--pad); right: var(--pad); bottom: 92px; font-family: var(--mono); font-size: 19px; color: var(--muted); }
+
+/* ===========================================
+   SLIDE 1 (light): the chatbot's cautious paragraph, its hidden conditions pulled out
+   =========================================== */
+#problem .left { position: absolute; left: var(--pad); top: 236px; width: 800px; }
+#problem .eyebrow { position: absolute; left: var(--pad); top: var(--pad); }
+#problem h1 em { color: var(--primary); }
+#problem .lede { margin-top: 44px; width: 720px; }
+#problem .answer { position: absolute; left: 1010px; top: 236px; width: 782px; padding: 40px 44px 44px; }
+#problem .tag { font-family: var(--mono); font-size: 19px; color: var(--muted); }
+#problem .asked { margin-top: 26px; font-size: 26px; line-height: 1.4; color: var(--muted); }
+#problem .asked b { display: block; font-family: var(--mono); font-size: 16px; font-weight: 400; color: var(--muted); margin-bottom: 6px; }
+#problem .said { margin-top: 26px; padding-top: 26px; border-top: 2px solid var(--border); font-size: 32px; line-height: 1.45; }
+#problem .said b { display: block; font-family: var(--mono); font-size: 16px; font-weight: 400; color: var(--muted); margin-bottom: 8px; }
+#problem mark { background: none; color: inherit; background-image: linear-gradient(var(--primary), var(--primary)); background-repeat: no-repeat;
+                 background-size: 100% 3px; background-position: 0 100%; padding-bottom: 2px; }
+.slide.visible#problem mark { animation: underline .6s var(--ease) both; animation-delay: var(--d, 0s); }
+@keyframes underline { from { background-size: 0% 3px; } }
+#problem .hidden { position: absolute; left: 1010px; top: 760px; width: 782px; }
+#problem .hidden .lbl { font-family: var(--mono); font-size: 19px; color: var(--primary); }
+#problem .hidden .qs { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; }
+#problem .hidden .q { height: 50px; display: inline-flex; align-items: center; padding: 0 20px; border: 2px dashed var(--primary); border-radius: 12px;
+                       font-family: var(--mono); font-size: 21px; color: var(--primary); background: var(--tint); }
+#problem .hidden .none { margin-top: 18px; font-family: var(--mono); font-size: 19px; color: var(--muted); }
+
+/* SLIDE 8: the real gazette page, Art. 8 lit */
+#close .hero img.jo { position: absolute; left: 1160px; top: 60px; width: 580px; height: auto; max-width: none; max-height: none;
+                      box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+#close .jo-lit { position: absolute; left: 1456px; top: 764px; width: 248px; height: 62px; background: rgba(47,184,134,.22);
+                 border-left: 4px solid #2FB886; mix-blend-mode: multiply; }
+#close .jo-trace { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 #close { padding: 0; }
 #close .hero { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 #close .hero .h-grid { display: none; }
@@ -246,6 +294,11 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
 #close h1 { margin-top: 64px; font-size: 108px; }
 #close h1 em { color: var(--mint); }
 #close .lede { margin-top: 28px; }
+#close .live { margin-top: 44px; display: inline-flex; align-items: center; gap: 16px; height: 60px; padding: 0 26px 0 22px;
+               border: 2px solid var(--d-border); border-radius: 16px; background: var(--d-card); font-size: 28px; color: var(--d-fg); }
+#close .live .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(47,184,134,.6); }
+.slide.visible#close .live .dot { animation: livepulse 2s ease-out infinite; animation-delay: 1.2s; }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(47,184,134,.55); } 70%, 100% { box-shadow: 0 0 0 14px rgba(47,184,134,0); } }
 #close .credit { position: absolute; left: var(--pad); bottom: 72px; font-family: var(--mono); font-size: 19px; color: var(--d-muted); }
 .hero .h-trace { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .slide.visible .hero .h-page   { animation: pagein 1.2s var(--ease) both; }
@@ -290,6 +343,7 @@ svg .p, svg .h-marker, svg .h-dot { transform-box: fill-box; transform-origin: c
   color: rgba(143,166,155,.32); letter-spacing: .04em; white-space: nowrap; transition: opacity .4s; }
 .intro.playing { cursor: none; }
 .intro.playing .hint { opacity: 0; }
+.intro.leaving { opacity: 0; transition: opacity .8s ease; }
 html.intro-on .chrome, html.intro-on .count { opacity: 0; }
 html.static .intro { display: none !important; }
 @media print { .intro { display: none !important; } }
@@ -305,26 +359,59 @@ html.static .intro { display: none !important; }
 </div>
 
 <!-- ======================= 1 · THE PROBLEM ======================= -->
-<section class="slide dark" id="problem">
+<section class="slide" id="problem">
   <p class="eyebrow f">The problem</p>
   <div class="left">
     <h1 class="r" style="--d:.15s">Ask about the law.<br>Get “it&nbsp;<em>depends.</em>”</h1>
     <p class="lede r" style="--d:.35s">Legal answers are conditional. A general chatbot hides the conditions in one cautious paragraph, with no article and no page.</p>
   </div>
-  <div class="chat r" style="--d:.5s">
+  <div class="answer card r" style="--d:.5s">
     <p class="tag">A typical chatbot exchange · illustration</p>
-    <p class="bubble q r" style="--d:.9s">« Mon employeur peut-il renouveler mon CDD une troisième fois ? »</p>
-    <p class="bubble a r" style="--d:1.5s"><span class="who">chatbot</span>« Cela dépend de votre situation et de votre contrat. »</p>
-    <div class="nosource">
-      <svg class="line w" style="--d:2.2s" width="200" height="4" viewBox="0 0 200 4"><line x1="0" y1="2" x2="200" y2="2" stroke="#D9A441" stroke-width="2" stroke-dasharray="8 10"/></svg>
-      <div class="q-mark p" style="--d:3.1s">?</div>
-      <p class="lbl f" style="--d:3.4s">Depends on what?<br>Which article? Which page?</p>
-    </div>
+    <p class="asked"><b>you</b>« Mon employeur peut-il renouveler mon CDD une troisième fois ? »</p>
+    <p class="said r" style="--d:.9s"><b>chatbot</b>« Cela dépend de <mark style="--d:1.6s">votre situation</mark>, du <mark style="--d:1.8s">type de contrat</mark>, de <mark style="--d:2s">sa durée</mark> et du <mark style="--d:2.2s">poste occupé</mark>. Renseignez-vous auprès d’un professionnel. »</p>
   </div>
-  <aside class="notes">0:00 – 0:20. “Ask a chatbot a legal question and you get ‘it depends’. Depends on what? The conditions are hidden in one cautious paragraph, with no article and no page. And Algerian law is spread over thousands of Journal officiel issues, in French and in Arabic.”</aside>
+  <div class="hidden">
+    <p class="lbl f" style="--d:2.5s">What it depends on, left unasked</p>
+    <div class="qs">
+      <span class="q p" style="--d:2.7s">situation ?</span>
+      <span class="q p" style="--d:2.8s">contrat ?</span>
+      <span class="q p" style="--d:2.9s">durée ?</span>
+      <span class="q p" style="--d:3s">poste ?</span>
+    </div>
+    <p class="none f" style="--d:3.3s">No article · no page</p>
+  </div>
+  <aside class="notes">0:30 – 0:50 (the opening film plays 0:00 – 0:30). “Ask a chatbot a legal question and you get ‘it depends’. Depends on what? The conditions are hidden in one cautious paragraph, never asked, with no article and no page. And Algerian law is spread over thousands of Journal officiel issues, in French and in Arabic.”</aside>
 </section>
 
-<!-- ======================= 2 · QANUN ======================= -->
+<!-- ======================= 2 · WHO IT'S FOR ======================= -->
+<section class="slide" id="who">
+  <p class="eyebrow f">Who it’s for</p>
+  <h2 class="r" style="--d:.1s">Anyone who has to <em>act</em> on Algerian law</h2>
+  <div class="choices">
+    <div class="choice card r" style="--d:.3s">
+      <p class="n">01</p>
+      <h3>Citizens and employees</h3>
+      <p class="desc">Know what the law says about their job, their contract or a procedure, and keep the article to show.</p>
+      <div class="foot"><span class="chip">ask</span></div>
+    </div>
+    <div class="choice card r" style="--d:.45s">
+      <p class="n">02</p>
+      <h3>Entrepreneurs and small businesses</h3>
+      <p class="desc">Auto-entrepreneurs and SMEs without a lawyer on staff: check a contract, draft a document.</p>
+      <div class="foot"><span class="chip">check</span> <span class="chip">draft</span></div>
+    </div>
+    <div class="choice card r" style="--d:.6s">
+      <p class="n">03</p>
+      <h3>Legal, HR and finance teams</h3>
+      <p class="desc">Lawyers, notaries, HR and accountants: the article and its gazette page, already traced.</p>
+      <div class="foot"><span class="chip">FR</span> <span class="chip ar">ع</span></div>
+    </div>
+  </div>
+  <p class="why f" style="--d:.9s"><b>Why it matters.</b> The Journal officiel is the only authoritative source, and it keeps growing: 1,236 issues since 2020 in our collection alone, in French and Arabic, with texts that amend earlier ones. Reading it yourself is slow, and a wrong guess is costly.</p>
+  <aside class="notes">0:50 – 1:10. “Who is it for? Anyone who has to act on Algerian law: citizens and employees who want to know their rights, entrepreneurs and small businesses with no lawyer on staff, and professionals, lawyers, notaries, HR, accountants, who need the article and the page, fast. The Journal officiel is the only authoritative source: 1,236 issues since 2020 in our collection, in two languages, with texts amending each other.”</aside>
+</section>
+
+<!-- ======================= 3 · QANUN ======================= -->
 <section class="slide" id="qanun">
   <div class="r">{{WORDMARK_LIGHT}}</div>
   <p class="tagline r" style="--d:.2s">Qanun shows you what it <em>depends</em> on: every scenario, every article, every gazette page.</p>
@@ -341,9 +428,9 @@ html.static .intro { display: none !important; }
       <div class="kinds"><span class="kind">{{ICON_ASK}}answer</span><span class="kind">{{ICON_CHECK}}check</span><span class="kind">{{ICON_DRAFT}}draft</span></div></div>
   </div>
   <p class="src f" style="--d:1s">Qanun, live · « Je veux vendre ma voiture »</p>
-  <aside class="notes">0:20 – 0:35. “Qanun shows you what it depends on. You ask once, and Qanun asks back only the facts that change the answer, each with its article. Every set of answers ends in its own result: an answer, a document check or a draft, every claim pointing to its article and its page in the Journal officiel. Let me show you.”
+  <aside class="notes">1:10 – 1:25. “Qanun shows you what it depends on. You ask once, and Qanun asks back only the facts that change the answer, each with its article. Every set of answers ends in its own result: an answer, a document check or a draft, every claim pointing to its article and its page in the Journal officiel. Let me show you.”
 
-LIVE DEMO (0:35 – 2:10), then come back to slide 3. The screens on this slide come from « Je veux vendre ma voiture » on the live back-end. Pick the demo question before Sat 10:00 and pre-run its branches.
+LIVE DEMO (1:25 – 3:00), then come back to slide 4. The screens on this slide come from « Je veux vendre ma voiture » on the live back-end. Pick the demo question before Sat 10:00 and pre-run its branches.
 1. Type the question on the home screen. Answer Qanun’s questions; point at the article chip under each one. “It only asks what changes the answer, and says why.”
 2. Click an earlier question and pick the other answer: a second branch appears, the first one stays. “Change one fact, get a new scenario.”
 3. Open a conclusion’s citation chip: passage panel, then the gazette page. “One click, and we’re on the page of the Journal officiel where it’s written.”
@@ -353,7 +440,7 @@ LIVE DEMO (0:35 – 2:10), then come back to slide 3. The screens on this slide 
 If anything fails: “Here’s the same flow recorded an hour ago.” Play the recording. Never retry live more than once.</aside>
 </section>
 
-<!-- ======================= 3 · TRUST ======================= -->
+<!-- ======================= 4 · TRUST ======================= -->
 <section class="slide" id="trust">
   <p class="eyebrow f">Why you can trust it</p>
   <h2 class="r" style="--d:.1s">Three design choices</h2>
@@ -377,33 +464,61 @@ If anything fails: “Here’s the same flow recorded an hour ago.” Play the r
       <div class="foot refuse f" style="--d:1.6s">Not stated in the collection · no citation</div>
     </div>
   </div>
-  <aside class="notes">2:10 – 2:30. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. The same rule holds in the tree: a question Qanun asks back must cite its article, or it isn’t asked. Three: when the law isn’t in the collection, Qanun says so instead of guessing, and no scenario predicts a chance of winning.”
+  <aside class="notes">3:00 – 3:20. “Three design choices. One: the only source is the Journal officiel, 2020 to November 2026: 1,236 issues, 179,922 passages, rebuilt by our own scripts. Two: the model never writes a citation. It picks passages, and our code writes the text, article and page from the passage itself, so an invented article number is impossible. The same rule holds in the tree: a question Qanun asks back must cite its article, or it isn’t asked. Three: when the law isn’t in the collection, Qanun says so instead of guessing, and no scenario predicts a chance of winning.”
 
 The chip is a real passage ID: Loi 23-12 (public procurement), article 84, French edition, issue 51 of 2023.</aside>
 </section>
 
-<!-- ======================= 4 · NUMBERS ======================= -->
-<section class="slide subtle" id="numbers">
-  <p class="eyebrow f">Numbers</p>
-  <h2 class="r" style="--d:.1s">Measured on our own labelled set, in French and Arabic</h2>
-  <div class="grid">
-    <div class="stat card hero r" style="--d:.25s">
-      <p class="unit">Hit@5 · retrieval</p>
-      <div><p class="big" data-to="94" data-suffix="%">94%</p><div class="bar"><i></i></div>
-      <p class="what">of the time, the right passage is in the top 5 results</p></div>
+<!-- ======================= 5 · HOW IT WORKS ======================= -->
+<section class="slide" id="how">
+  <p class="eyebrow f">How it works</p>
+  <h2 class="r" style="--d:.1s">From the gazette to a <em>cited</em> answer</h2>
+  <div class="lane one">
+    <p class="lbl f" style="--d:.25s">Built once · offline · our own scripts</p>
+    <div class="row">
+      <div class="node card r" style="--d:.3s"><h3>Download</h3><p>Every FR and AR issue on joradp.dz, Jan 2020 → Nov 2026</p></div>
+      <div class="node card r" style="--d:.4s"><h3>Read</h3><p>PDF text layer, OCR as fallback; Arabic normalized</p></div>
+      <div class="node card r" style="--d:.5s"><h3>Split</h3><p>Text → article → part, checked against each issue’s summary</p></div>
+      <div class="node card r" style="--d:.6s"><h3>Index</h3><p>Hybrid search in Qdrant: bge-m3 vectors + BM25</p></div>
+      <div class="node card hi r" style="--d:.7s"><h3>179,922 passages</h3><p>each with its text, article, issue, page and URL</p></div>
     </div>
-    <div class="stat card r" style="--d:.4s"><p class="big" data-to="97.6" data-dec="1" data-suffix="%">97.6%</p><p class="what">citations exactly right</p></div>
-    <div class="stat card r" style="--d:.5s"><p class="big" data-to="100" data-suffix="%">100%</p><p class="what">of questions that should be refused were refused</p></div>
-    <div class="stat card r" style="--d:.6s"><p class="big" data-to="2.4" data-dec="1" data-suffix="%">2.4%</p><p class="what">false refusals</p></div>
-    <div class="stat card r" style="--d:.7s"><p class="big" data-to="23" data-suffix="/29">23/29</p><p class="what">planted defects found, with the expected article</p></div>
   </div>
-  <p class="source f" style="--d:1s">Retrieval: 60 labelled questions (50 answerable). Answers: dev split, 49 questions. Check: 8 fictional documents. Model: Gemma 4 31B. Method in the README.</p>
-  <aside class="notes">2:30 – 2:45. “On our labelled set: the right passage in the top 5 results 94% of the time; citations exactly right 97.6% of the time; every question that should be refused was refused, with 2.4% false refusals. On fictional documents with planted errors, it finds 23 of 29 with the right article.”
-
-Same figures as the README’s Numbers section. If the test-split run lands before Sat 10:00, update both together.</aside>
+  <div class="lane two">
+    <p class="lbl f" style="--d:.95s">Every request · live</p>
+    <div class="row">
+      <div class="node card r" style="--d:1s"><h3>Ask</h3><p>A question, a contract or a brief, in French or Arabic</p></div>
+      <div class="node card r" style="--d:1.1s"><h3>Ask back</h3><p>One question at a time, each grounded in an article</p></div>
+      <div class="node card r" style="--d:1.2s"><h3>Retrieve</h3><p>Search the index, then rerank the best passages</p></div>
+      <div class="node card r" style="--d:1.3s"><h3>Answer, check, draft</h3><p>An agent per task; any LLM through one setting</p></div>
+      <div class="node card dark r" style="--d:1.4s"><h3>Verify</h3><p>Each claim against its passage; citations written by code</p></div>
+    </div>
+  </div>
+  <p class="stack f" style="--d:1.7s">Plain Python, no agent framework · one entry point for the app and the batch run · FastAPI · Qdrant · React</p>
+  <aside class="notes">3:20 – 3:50. “How does it work? Once, offline, our scripts download every French and Arabic issue of the Journal officiel since 2020, read the PDFs, with OCR when needed, split them article by article and index 179,922 passages, each with its article, page and link. Then for every request, Qanun asks back the facts it needs, searches the index, runs the agent for the task, answer, check or draft, and verifies every claim against its passage before showing it. The citations are written by our code, never by the model.”</aside>
 </section>
 
-<!-- ======================= 5 · ONE COMMAND ======================= -->
+<!-- ======================= 6 · NUMBERS ======================= -->
+<section class="slide subtle" id="numbers">
+  <p class="eyebrow f">Numbers</p>
+  <h2 class="r" style="--d:.1s">Measured on 180 labelled questions, in French and Arabic</h2>
+  <div class="grid">
+    <div class="stat card hero r" style="--d:.25s">
+      <p class="unit">Citations · exact match</p>
+      <div><p class="big" data-to="98" data-suffix="%">98%</p><div class="bar"><i></i></div>
+      <p class="what">of citations exactly right: the expected text and article</p></div>
+    </div>
+    <div class="stat card r" style="--d:.4s"><p class="big" data-to="28" data-suffix="/29">28/29</p><p class="what">planted defects found, with the expected article</p></div>
+    <div class="stat card r" style="--d:.5s"><p class="big" data-to="94" data-suffix="%">94%</p><p class="what">right passage in the top 5 search results</p></div>
+    <div class="stat card r" style="--d:.6s"><p class="big" data-to="100" data-suffix="%">100%</p><p class="what">of questions that should be refused were refused</p></div>
+    <div class="stat card r" style="--d:.7s"><p class="big" data-to="0.9" data-dec="1" data-suffix="%">0.9%</p><p class="what">false refusals</p></div>
+  </div>
+  <p class="source f" style="--d:1s">Answers: dev split, 133 of our 180 labelled questions (90 FR / 90 AR). Search: 60 labelled questions. Check: 8 fictional documents, 29 planted defects; an article stating the same rule also counts. Model: Gemma 4 31B.</p>
+  <aside class="notes">3:50 – 4:15. “We measured it on 180 labelled questions, half French, half Arabic. 98% of citations are exactly right. On fictional documents with 29 planted defects, it finds 28 with the expected article. The right passage is in the top 5 results 94% of the time, every question that should be refused is refused, and false refusals are under 1%.”
+
+Sources (eval/results/legal/README.md): citation exact match 0.982, refusal recall 1.00, false refusals 0.009 (run dev147, 133 dev questions of the 180-label set); 28/29 defects with gold + alternate articles stating the same rule (PR #144, main @ 77f35a3, scored on saved answers); Hit@5 0.94 on the 60-question retrieval set. Update the backend README's Numbers section to match.</aside>
+</section>
+
+<!-- ======================= 7 · ONE COMMAND ======================= -->
 <section class="slide" id="command">
   <p class="eyebrow f">Open and swappable</p>
   <h2 class="r" style="--d:.1s">One command, <em>any</em> model</h2>
@@ -422,21 +537,37 @@ Same figures as the README’s Numbers section. If the test-split run lands befo
     <div class="fact card r" style="--d:3.15s"><h3>Search on the laptop</h3><p class="desc">The embedder and reranker run locally, whatever the model.</p></div>
     <div class="fact card zero r" style="--d:3.3s"><h3>$0</h3><p class="desc">for all our runs, on free credits.</p></div>
   </div>
-  <aside class="notes">2:45 – 2:55. “Everything runs with one command. One setting switches the model, hosted or fully local with Ollama, and search stays on the laptop. Our whole run cost zero dinars.”</aside>
+  <aside class="notes">4:15 – 4:35. “Everything runs with one command. One setting switches the model, hosted or fully local with Ollama, and search stays on the laptop. Our whole run cost zero dinars.”</aside>
 </section>
 
-<!-- ======================= 6 · CLOSE ======================= -->
+<!-- ======================= 8 · CLOSE ======================= -->
 <section class="slide dark" id="close">
-  {{HERO}}
+  <div class="hero">
+    <img class="h-page jo" src="assets/jo/F2022085-p5.jpg" alt="Journal officiel n° 85 of 2022, page 5: Loi n° 22-23 on the auto-entrepreneur, article 8 highlighted">
+    <div class="h-lit jo-lit"></div>
+    <svg class="jo-trace" viewBox="0 0 1920 1080" aria-hidden="true">
+      <path class="h-trace" pathLength="1" d="M 1588 826 V 944 H 906" fill="none" stroke="#2FB886" stroke-width="2"/>
+      <line class="h-tick" x1="1060" y1="937" x2="1060" y2="951" stroke="#2FB886" stroke-width="1" opacity="0.55"/>
+      <line class="h-tick" x1="1012" y1="937" x2="1012" y2="951" stroke="#2FB886" stroke-width="1" opacity="0.55"/>
+      <line class="h-tick" x1="964" y1="937" x2="964" y2="951" stroke="#2FB886" stroke-width="1" opacity="0.55"/>
+      <circle class="h-dot" cx="1588" cy="826" r="6" fill="#2FB886"/>
+      <rect class="h-marker" x="846" y="914" width="60" height="60" rx="14" fill="#0A110E" stroke="#2FB886" stroke-width="2"/>
+      <text class="h-marker" x="876" y="955" text-anchor="middle" fill="#EBF3EF" font-family="Instrument Sans" font-size="30">1</text>
+      <text class="h-lab" x="876" y="1008" text-anchor="middle" fill="#8FA69B" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">citation</text>
+      <text class="h-lab" x="1247" y="928" text-anchor="middle" fill="#2FB886" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">f2022085.loi-22-23.art8.0</text>
+      <text class="h-lab" x="1160" y="1008" text-anchor="start" fill="#8FA69B" font-family="IBM Plex Mono" font-size="15" letter-spacing=".04em">Journal officiel · FR · 2022 · n° 85 · p. 5 · Loi n° 22-23, art. 8</text>
+    </svg>
+  </div>
   <div class="copy">
     <div class="f">{{WORDMARK_DARK}}</div>
     <h1 class="r" style="--d:.2s">The law, with its <em>page.</em></h1>
     <p class="lede r" style="--d:.4s">Ask us to open any passage ID.</p>
+    <p class="live r" style="--d:.6s"><span class="dot"></span>Qanun is live. Try it now.</p>
   </div>
   <p class="credit f" style="--d:.6s">Mcoulyin · DevFest Algiers 2026</p>
-  <aside class="notes">2:55 – 3:00. “Qanun: the law, with its page. Ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).
+  <aside class="notes">4:35 – 4:50. “Qanun: the law, with its page. It’s live, you can try it now. And ask us to open any passage ID.” Leave this slide up for questions. If the jury gives an ID, paste it into the app’s lookup box (home screen, “Ouvrir un passage”).
 
-The traced passage is f2023051.loi-23-12.art84.0: Loi 23-12, article 84, French edition, issue 51 of 2023.</aside>
+The page is the real Journal officiel n° 85 of 2022, page 5. The traced passage is f2022085.loi-22-23.art8.0: Loi 22-23 (auto-entrepreneur status), article 8, French edition. Same page as the opening film.</aside>
 </section>
 
 </main>
@@ -573,9 +704,11 @@ const deck = new SlidePresentation();
     deck.holding = false;
     film.pause();
     removeEventListener('keydown', onKey, true);
-    box.hidden = true;
     root.classList.remove('intro-on');
     first.classList.add('visible');
+    // a dark slide 1 shares the film's last frame: cut. A light one: cross-fade.
+    if (first.classList.contains('dark')) box.hidden = true;
+    else { box.classList.add('leaving'); setTimeout(() => { box.hidden = true; }, 800); }
     deck.runCounters(first);
   };
   const onKey = e => {

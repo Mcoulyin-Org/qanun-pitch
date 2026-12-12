@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), pptxgen = require('pptxgenjs')
 const root = process.argv[2] || path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const notes = [...html.matchAll(/<aside class="notes">([\s\S]*?)<\/aside>/g)].map(m => m[1].trim());
-const titles = ['The problem', 'Qanun', 'Three design choices', 'Numbers', 'One command, any model', 'The law, with its page'];
+const titles = ['The problem', 'Who it is for', 'Qanun', 'Three design choices', 'How it works', 'Numbers', 'One command, any model', 'The law, with its page'];
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_16x9';
